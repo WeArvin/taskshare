@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Task Share — اشتراک تسک</title>
+<meta name="description" content="Task Share — فضای کاری مشترک برای مدیریت تسک‌های تیم">
+<meta name="theme-color" id="metaTheme" content="#6c5ce7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Task Share">
+<style>
+:root{
+  --accent:#6c5ce7; --accent2:#00cec9;
+  --bg:#f4f5fb; --bg-grad:radial-gradient(900px 500px at 85% -10%,rgba(108,92,231,.20),transparent 60%),radial-gradient(700px 420px at -10% 0%,rgba(0,206,201,.16),transparent 55%),#f4f5fb;
+  --surface:#ffffff; --surface-solid:#ffffff; --surface2:#eef0f8;
+  --text:#171a2b; --muted:#6b708c; --border:rgba(23,26,43,.08);
+  --shadow:0 10px 34px rgba(35,30,90,.10); --shadow-sm:0 4px 16px rgba(35,30,90,.08);
+  --ok:#00b894; --bad:#e74c3c; --warn:#f39c12;
+  --radius:22px; --radius-sm:16px;
+  --header:#ffffff;
+}
+html[data-theme="dark"]{
+  --bg:#0d0f1a; --bg-grad:radial-gradient(900px 500px at 85% -10%,rgba(108,92,231,.34),transparent 60%),radial-gradient(700px 420px at -10% 0%,rgba(0,206,201,.18),transparent 55%),#0d0f1a;
+  --surface:#1c1f32; --surface-solid:#1c1f32; --surface2:#252942;
+  --text:#f2f3fa; --muted:#9aa0bd; --border:rgba(255,255,255,.09);
+  --shadow:0 12px 36px rgba(0,0,0,.42); --shadow-sm:0 4px 16px rgba(0,0,0,.34);
+  --header:#1c1f32;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;
+  background:var(--bg-grad); background-attachment:fixed; color:var(--text);
+  min-height:100dvh; font-size:16px; line-height:1.55;
+  transition:background .3s,color .3s;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;color:var(--text)}
+#app{max-width:640px;margin:0 auto;min-height:100dvh;position:relative;padding-bottom:124px}
+.view{display:none;animation:fadeUp .22s ease both}
+.view.on{display:block}
+/* opacity-only: a transform here would break position:fixed descendants (FAB) */
+@keyframes fadeUp{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+
+/* ---------- header ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;
+  padding:calc(12px + env(safe-area-inset-top)) 18px 12px;
+  background:var(--header);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.logo-badge{
+  width:44px;height:44px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;color:#fff;
+  background:#000;overflow:hidden;box-shadow:0 8px 20px rgba(108,92,231,.4);
+}
+.logo-badge img{width:100%;height:100%;object-fit:cover;display:block}
+.topbar h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.2px}
+.topbar .sub{font-size:12.5px;color:var(--muted)}
+.spacer{flex:1}
+.icon-btn{
+  width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:19px;flex:0 0 auto;
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:transform .15s;
+}
+.icon-btn:active{transform:scale(.92)}
+.avatar{
+  width:46px;height:46px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;color:#fff;
+  font-weight:800;font-size:19px;box-shadow:var(--shadow-sm);overflow:hidden;padding:0;
+}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.creator-ava{width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:-4px}
+.sync-wrap{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.ws-hero .hero-row{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.ws-hero .avatar{width:52px;height:52px;font-size:22px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.25)}
+.photo-preview{width:64px;height:64px;font-size:26px}
+
+/* ---------- home list ---------- */
+.section-pad{padding:12px 14px 4px}
+.section-title{font-size:13px;font-weight:800;color:var(--muted);margin:2px 2px 8px;display:flex;align-items:center;gap:7px}
+.section-title .count-badge{background:var(--warn);color:#fff;border-radius:999px;min-width:22px;text-align:center;padding:1px 7px;font-size:11px;line-height:1.5}
+.section-title .count-badge.neutral{background:var(--accent)}
+.ws-row{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:right;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm);
+  transition:transform .15s;animation:fadeUp .3s ease both;
+}
+.ws-row:active{transform:scale(.985)}
+.ws-row .avatar{width:56px;height:56px;font-size:23px;border-radius:19px}
+.ws-row .grow{flex:1;min-width:0}
+.ws-row .name{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-row .meta{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{
+  font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;flex:0 0 auto;
+  background:var(--surface2);color:var(--muted);
+}
+.pill.admin{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.pill.count{background:var(--accent);color:#fff;min-width:26px;text-align:center}
+.empty{text-align:center;padding:64px 30px;color:var(--muted)}
+.empty .big{font-size:58px;margin-bottom:10px}
+.empty h3{color:var(--text);margin:0 0 6px;font-size:19px}
+
+/* ---------- FAB ---------- */
+.fab-wrap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:center;gap:12px}
+.fab{
+  width:64px;height:64px;border-radius:50%;color:#fff;font-size:34px;line-height:1;font-weight:300;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 14px 32px rgba(108,92,231,.45);display:grid;place-items:center;transition:transform .18s;
+}
+.fab:active{transform:scale(.92)}
+.fab-menu{display:none;flex-direction:column;gap:10px;align-items:center}
+.fab-menu.on{display:flex;animation:pop .2s ease both}
+.fab-item{
+  display:flex;align-items:center;gap:10px;background:var(--surface-solid);border:1px solid var(--border);
+  border-radius:999px;padding:11px 18px;font-weight:700;font-size:15px;box-shadow:var(--shadow);
+}
+.fab-item span.ic{font-size:18px}
+
+/* ---------- workspace ---------- */
+.ws-hero{
+  margin:10px 14px 2px;border-radius:20px;padding:11px 14px;color:#fff;position:relative;overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.ws-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(420px 200px at 90% -30%,rgba(255,255,255,.35),transparent 60%);pointer-events:none}
+.ws-hero h2{margin:0;font-size:19px;font-weight:900;position:relative;z-index:1}
+.ws-hero .meta{opacity:.92;font-size:12px;position:relative;z-index:1}
+.id-chip{
+  display:inline-flex;align-items:center;gap:6px;margin-top:7px;position:relative;z-index:1;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);color:#fff;
+  padding:5px 10px;border-radius:999px;font-weight:800;font-size:12px;direction:ltr;letter-spacing:.5px;
+}
+.id-chip:active{transform:scale(.96)}
+.stats{display:flex;gap:7px;margin:8px 14px 16px}
+.stat{flex:1;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:13px;height:64px;padding:0 4px;text-align:center;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stat canvas.balls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stat b{position:relative;z-index:1;font-size:20px;font-weight:800;display:block;line-height:22px;margin-bottom:2px;text-align:center}
+.stat span{position:relative;z-index:1;font-size:10.5px;line-height:13px;color:var(--muted);text-align:center}
+
+
+/* ---------- task cards ---------- */
+.task{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:9px 11px 8px;margin:0 12px 8px;box-shadow:var(--shadow-sm);
+  animation:fadeUp .3s ease both;position:relative;overflow:hidden;
+}
+.task::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:0;width:5px;background:#0984e3}
+.task.pending::before{background:var(--warn)} .task.active::before{background:#0984e3}
+.task.done::before{background:var(--ok)} .task.rejected::before{background:var(--bad)}
+.task.done{opacity:.78}.task.rejected{opacity:.68}.task.pending{border-color:rgba(243,156,18,.45)}
+.task-top{display:block}
+.task-main{min-width:0;min-height:48px;padding-left:56px}
+.task-title{font-weight:800;font-size:14.5px;line-height:1.45;margin:0 0 2px;word-break:break-word}
+.task.done .task-title{text-decoration:line-through}
+.task-meta{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;line-height:1.5}
+.badge{font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;color:#fff}
+.badge.active{background:#0984e3} .badge.done{background:var(--ok)} .badge.rejected{background:var(--bad)} .badge.pending{background:var(--warn)}
+.timer{position:absolute;left:6px;top:6px;width:44px;height:44px;z-index:2;background:var(--surface-solid);border:1px solid var(--border);border-radius:50%;box-shadow:var(--shadow-sm)}
+.timer svg{transform:rotate(-90deg)}
+.timer .track{stroke:var(--surface2)}
+.timer .ring{stroke:#0984e3;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.task.done .timer .ring{stroke:var(--ok)} .task.rejected .timer .ring{stroke:var(--bad)} .task.pending .timer .ring{stroke:var(--warn)}
+.timer .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.timer .num{font-weight:900;font-size:13px}
+.timer .unit{font-size:8.5px;color:var(--muted);font-weight:700}
+.task-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.task-actions .btn{height:32px;padding:0 9px;border-radius:9px;font-size:12px;line-height:1.2;gap:4px;display:inline-flex;align-items:center}
+.btn{
+  padding:9px 16px;border-radius:13px;font-weight:700;font-size:14px;transition:transform .14s,opacity .14s;
+  display:inline-flex;align-items:center;gap:6px;justify-content:center;
+}
+.btn:active{transform:scale(.95)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 20px rgba(108,92,231,.35)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bad{background:rgba(231,76,60,.13);color:var(--bad)}
+.btn.ghost{background:var(--surface2);color:var(--text)}
+.btn.block{width:100%;padding:15px;font-size:16px;border-radius:17px}
+.desc-btn{width:100%;height:32px;padding:0 9px;margin-top:7px;border:0;border-radius:9px;background:var(--surface2);color:var(--muted);font:inherit;font-size:12px;font-weight:700;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+.desc-btn.has{background:rgba(0,184,148,.16);color:var(--ok,#00b894)}
+.desc-btn .chev{transition:transform .25s;display:inline-block}
+.desc-btn.open .chev{transform:rotate(180deg)}
+.desc-body{
+  max-height:0;overflow:hidden;transition:max-height .32s ease,margin .32s ease;
+  font-size:12.5px;color:var(--text);white-space:pre-wrap;word-break:break-word;
+}
+.desc-body.open{max-height:600px;margin-top:7px}
+.desc-body .none{color:var(--muted)}
+
+/* collapsible finished */
+.collapse-head{
+  width:calc(100% - 24px);margin:14px 12px 9px;display:flex;align-items:center;gap:8px;
+  background:var(--surface);border:1px dashed var(--border);border-radius:14px;padding:10px 13px;
+  font-weight:800;font-size:13.5px;box-shadow:var(--shadow-sm);
+}
+.collapse-head .chev{margin-inline-start:auto;transition:transform .25s;color:var(--muted)}
+.collapse-head.open .chev{transform:rotate(180deg)}
+.collapse-body{display:none}
+.collapse-body.on{display:block;animation:fadeUp .25s ease both}
+
+/* ---------- onboarding / settings ---------- */
+.onboard{padding:calc(40px + env(safe-area-inset-top)) 24px 24px;text-align:center}
+.onboard .logo-badge{width:92px;height:92px;border-radius:30px;margin:0 auto 20px}
+.onboard h1{font-size:32px;margin:0 0 6px;font-weight:900}
+.onboard p{color:var(--muted);margin:0 0 30px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);text-align:right}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.field input,.field textarea{
+  width:100%;padding:15px 16px;border-radius:15px;border:1.5px solid var(--border);
+  background:var(--surface2);font-size:16px;outline:none;transition:border-color .2s;resize:vertical;
+}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.field .hint{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.7}
+.ltr{direction:ltr;text-align:left}
+.set-row{
+  display:flex;align-items:center;gap:13px;width:100%;text-align:right;padding:16px 4px;
+  border-bottom:1px solid var(--border);font-size:15.5px;font-weight:600;
+}
+.set-row:last-child{border-bottom:none}
+.set-row .ic{font-size:20px;width:30px;text-align:center;flex:0 0 auto}
+.set-row .grow{flex:1;min-width:0}
+.set-row .sub{font-size:12.5px;color:var(--muted);font-weight:400;word-break:break-all}
+.set-row.danger{color:var(--bad)}
+.switch{width:52px;height:30px;border-radius:999px;background:var(--surface2);position:relative;flex:0 0 auto;transition:background .25s;border:1px solid var(--border)}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .25s}
+.switch.on{background:var(--accent)}
+.switch.on::after{transform:translateX(-22px)}
+
+/* ---------- sheet / modal ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(10,10,25,.5);z-index:60;
+  display:none;align-items:flex-end;justify-content:center;
+}
+.overlay.on{display:flex}
+.sheet{
+  background:var(--surface-solid);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;
+  border-radius:30px 30px 0 0;padding:14px 22px calc(26px + env(safe-area-inset-bottom));
+  animation:sheetUp .3s cubic-bezier(.32,.9,.35,1) both;box-shadow:var(--shadow);
+}
+@media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:30px;margin:20px}}
+.sheet .grab{width:46px;height:5px;border-radius:99px;background:var(--border);margin:2px auto 16px}
+.sheet h3{margin:0 0 18px;font-size:20px;font-weight:900}
+.palette{display:flex;gap:11px;flex-wrap:wrap;margin:6px 0 4px}
+.swatch{width:46px;height:46px;border-radius:50%;border:3px solid transparent;transition:transform .15s;box-shadow:var(--shadow-sm)}
+.swatch:active{transform:scale(.9)}
+.swatch.sel{border-color:var(--text);transform:scale(1.1)}
+.member-row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border);width:100%;text-align:right;font:inherit}
+button.member-row:active{background:var(--surface2);border-radius:12px}
+.member-row:last-child{border-bottom:none}
+.member-row .avatar{width:42px;height:42px;font-size:16px}
+.toast{
+  position:fixed;bottom:calc(102px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);
+  background:#171a2b;color:#fff;padding:13px 22px;border-radius:999px;font-weight:700;font-size:14.5px;
+  z-index:90;opacity:0;pointer-events:none;transition:all .3s;box-shadow:0 14px 34px rgba(0,0,0,.35);
+  max-width:90vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
+.sync-dot.ok{background:#22c55e} .sync-dot.err{background:#9ca3af}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fab-root"></div>
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ================= Task Share v2.3.2 ================= */
+const LS_KEY = "taskshare_v1";
+const APP_VERSION = "2.3.2";
+const APP_VERSION_CODE = 9;
+const DEFAULT_SUPABASE_URL = "https://ebpbbsvqfkkotemuaxyi.supabase.co";
+const DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVicGJic3ZxZmtrb3RlbXVheHlpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4OTksImV4cCI6MjExMzI1OTg5OX0.JyQZQgW-ALRIFrmn1ukqKgv5qCoU9Yc-EF5juM-4Njw";
+const PALETTE = ["#6c5ce7","#0984e3","#00b894","#e17055","#d63031","#e84393","#f39c12","#00cec9","#2d6a4f","#636e72"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const now = () => Date.now();
+function uid(prefix, len = 6){
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let s = "";
+  const buf = new Uint8Array(len);
+  (window.crypto || {}).getRandomValues ? crypto.getRandomValues(buf) : buf.forEach((_,i)=>buf[i]=Math.random()*256);
+  buf.forEach(b => s += chars[b % chars.length]);
+  return prefix + "-" + s;
+}
+const rid = () => uid("id") + "-" + now().toString(36);
+
+let state = load();
+let view = { name: "home", wsId: null };
+let sheetState = null;
+let syncTimer = null, pollTimer = null, lastSyncOk = null;
+window.addEventListener("online", () => { if (typeof render === "function") render(); });
+window.addEventListener("offline", () => { lastSyncOk = false; if (typeof render === "function") render(); });
+let deferredInstall = null;
+
+function defaultState(){
+  return { profile: null, theme: "light", serverUrl: "", supabaseUrl: "", supabaseKey: "", supabaseCustom: false, workspaces: [],
+           token: "", pendingClaim: false, opQueue: [], demo: false,
+           notifications: true, notifAsked: false, notifAskCount: 0, notifLastAskAt: 0 };
+}
+function normalizeStatus(status){
+  return ["pending","active","done","rejected"].includes(status) ? status : "active";
+}
+function normalizeState(s){
+  const out = Object.assign(defaultState(), s || {});
+  if (!Array.isArray(out.workspaces)) out.workspaces = [];
+  if (typeof out.token !== "string") out.token = "";
+  delete out.recoveryCode; delete out.recoveryPending;   /* v2.2: ID-only recovery */
+  if (!Array.isArray(out.opQueue)) out.opQueue = [];
+  out.opQueue = out.opQueue.filter(o => o && typeof o.type === "string" && o.type !== "admin_reset_member");
+  for (const ws of out.workspaces) {
+    if (!Array.isArray(ws.tasks)) ws.tasks = [];
+    if (!Array.isArray(ws.members)) ws.members = [];
+    if (!Array.isArray(ws.deletedTaskIds)) ws.deletedTaskIds = [];
+    for (const t of ws.tasks) t.status = normalizeStatus(t.status);
+  }
+  return out;
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return normalizeState(JSON.parse(raw));
+  } catch(e) {}
+  return defaultState();
+}
+function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e) {} pushNotifConfig(); }
+function me(){ return state.profile; }
+function getWs(id){ return state.workspaces.find(w => w.id === id) || null; }
+function myKey(ws){
+  if (!ws) return null;
+  if (ws.myKey) return ws.myKey;
+  const m = (ws.members || []).find(x => x.isMe);
+  return m ? m.id : (me() ? me().id : null);   /* legacy cached state before first pull */
+}
+function isAdmin(ws){
+  if (!ws || !me()) return false;
+  const mine = (ws.members || []).find(m => m.isMe);
+  if (mine && mine.role === "admin") return true;   /* any admin, not only owner */
+  if (typeof ws.isAdmin === "boolean") return ws.isAdmin;
+  return ws.adminId === me().id || (!!ws.myKey && ws.adminId === ws.myKey);
+}
+function isOwner(ws){
+  if (!ws || !me()) return false;
+  if (typeof ws.isOwner === "boolean") return ws.isOwner;
+  if (ws.myKey && ws.adminId) return ws.myKey === ws.adminId;
+  return ws.adminId === me().id;               /* legacy cached state */
+}
+function isMember(ws){ return !!(ws && me() && (ws.myKey || ws.members.some(m => m.isMe || m.id === me().id))); }
+function canEditTask(ws, t){ return isAdmin(ws) || t.creatorId === myKey(ws); }
+function visiblePendingTasks(ws){
+  const pending = (ws.tasks || []).filter(t => normalizeStatus(t.status) === "pending");
+  if (isAdmin(ws)) return pending;
+  return me() ? pending.filter(t => t.creatorId === myKey(ws)) : [];
+}
+function touch(ws){ ws.updatedAt = now(); save(); }   /* mutations sync via ops (enqueueOp) */
+
+/* ---------- theme ---------- */
+function applyTheme(){
+  document.documentElement.dataset.theme = state.theme;
+  const color = state.theme === "dark" ? "#0d0f1a" : "#6c5ce7";
+  const m = $("#metaTheme"); if (m) m.setAttribute("content", color);
+  try { if (window.Android && Android.setStatusBar) Android.setStatusBar(color, state.theme === "dark"); } catch(e) {}
+}
+function toggleTheme(){
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  save(); applyTheme(); render();
+}
+
+/* ---------- toast / copy / share ---------- */
+let toastT = null;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2800);
+}
+async function copyText(text, okMsg){
+  try { await navigator.clipboard.writeText(text); toast(okMsg || "کپی شد ✅"); return; } catch(e) {}
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast(okMsg || "کپی شد ✅"); }
+  catch(e) { toast(text); }
+  ta.remove();
+}
+async function shareText(title, text){
+  if (navigator.share) { try { await navigator.share({ title, text }); return; } catch(e) { if (e && e.name === "AbortError") return; } }
+  copyText(text, "متن اشتراک‌گذاری کپی شد ✅");
+}
+
+
+/* ---------- notifications: two distinct sounds (created vs done) ---------- */
+const isAndroidApp = () => !!(window.Android && Android.setNotificationConfig);
+function notifPermissionState(){
+  try { if (isAndroidApp() && Android.getNotificationState) return Android.getNotificationState(); } catch(e) {}
+  return "web";
+}
+let lastNotifCfgHash = "";
+function pushNotifConfig(){
+  if (!isAndroidApp()) return;
+  try {
+    const cfg = sbConfig();
+    const payload = {
+      enabled: !!(state.notifications && me()),
+      userId: me() ? me().id : "",
+      token: state.token || "",
+      url: cfg.url || "", key: cfg.key || "",
+      workspaces: state.workspaces.map(ws => ({
+        id: ws.id, name: ws.name, role: isAdmin(ws) ? "admin" : "member"
+      }))
+    };
+    const hash = JSON.stringify(payload);
+    if (hash === lastNotifCfgHash) return;
+    lastNotifCfgHash = hash;
+    Android.setNotificationConfig(hash);
+  } catch(e) {}
+}
+/* User's exact v2.1 sound files, embedded so the PWA works offline. */
+const SOUND_CREATED = "data:audio/mpeg;base64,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RABNTzljHtkW//t0ZO2L8u1XvwAcG0IsYfggAHhkCdhI/wAPrEiOB+CAAWHIcjPR5PTxg9B6QIhxKfbRd/7b3bvR6f3/7BqzI5cremvy1XEyQAAACjbH1Sk+N1SgUSU1LpUxsFAUOpoYxyVgYSCHDGZpWXUF7F0DQFOgqdBoeeuEWsNKkZ24s8S6nk/zun///Bqmd0ySWRkAO3f/e5hxPG6vt8PoDASj0CwVDw1O/TyXeSyOofyzgaf4drdZEp0Su///h1DWWWWMrBQQNHEkoqEI0HxguCE01U7dnOBgUUJAhYgHIKSlnZ2c040oso8yz/qumJVVVU00wxH/+IMSqiF/pp2lpppoqqqm///tNNNP/////ymmmkAAKkgmnZ2eN2WdnZ2JAooq//t0ZO0DApxKvoAcG7IgQekfACtlC9kM9oDwrsiziCDwHI5AcLlEZglFRCNB8YIyBGLJrLLAwUMDBAwNTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//t0ZOsGEi0UPmB6fBAvoehNBGxICoB+ciGkzkiiDM7kZI4VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
+const SOUND_DONE = "data:audio/mpeg;base64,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kkRruGjNj7VAu+KGL+TppkpjW8H0LturUtQxnVf7PnW2DHujylT9ydsWroD+UxIRwEVSAGUCpOdquDYARg96s8ePDOJET+JFIOC7jpM/D580oLiiAgIbFxgZp2tt3RFbo26bhzf7v+7+qrb873kXqVOEoEhKQDNsnsnWZNB91EtJ9TjxOmBKDKBARJrh0ShKEoyXYdGRkFJORI0SrXkiRRp5NIznqZz9qo4NFoNRE8FfOxKd+zEQdK2ToLP9T+WLMiJ7vKrd3X23yx49kcRCgDMKxNGR86OQHl4kmK0YCoKuBoGXA0HZYGnlRMekv+rzusFf01f53X+SJdY2/zv/70xBTUUzLjk5LjVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5Jk7IiEmmvBq4YdsD1iKKYF4ygMGH8GLLDOgMaEIYgQsAhVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQxrDWGFpNSak0NY6wwoNGVGpMCdWdWcqTKhrDak1JtVhrDWG1JqTLCbVnJqaoaw1hNSakwV1Y1hqGRlJlQ1NWdWpBoKWGqCgoMZqTUg0NYaw1pNUakGBOrOsNQaBIECNJQtFMSSymhUxVFUGcZqRLHJlQ1qGsMvNY5MqH/KTKGQdY5TWoas5CgoMmXOkzVDVnJoawyawmqGsMqTLDEhgtGak1JgTkyw1DQ1hrDVY5MsMtWpMrVyalNWhq1RlBIa50hQUGg4lpm8YaKZNUlsihEhwTIqTEFNRTMuOTkuNaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//uSRKqP81dbNYBjG3JoS5awDAMgQAABpAAAACAAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==";
+const soundEls = {};
+function playNotifSound(kind){
+  try {
+    let el = soundEls[kind];
+    if (!el) { el = new Audio(kind === "done" ? SOUND_DONE : SOUND_CREATED); el.preload = "auto"; soundEls[kind] = el; }
+    el.currentTime = 0;
+    const p = el.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch(e) {}
+}
+function previewNotifSound(kind){
+  playNotifSound(kind);
+  toast(kind === "done" ? "🔔 صدای «تسک انجام شد»" : "🔔 صدای «تسک جدید»");
+}
+/*notif-detect-start*/
+/* Pure event detection (mirrors native EventDetector). */
+function detectNotifEvents(beforeTasks, afterTasks, myId, adminFlag, nowMs){
+  const DAY = 24 * 3600 * 1000;
+  const before = new Map((beforeTasks || []).map(t => [t.id, normalizeStatus(t.status)]));
+  const events = [];
+  for (const t of (afterTasks || [])) {
+    const status = normalizeStatus(t.status);
+    const prev = before.get(t.id);
+    const freshCreated = !t.createdAt || (nowMs - t.createdAt) <= DAY;
+    const freshUpdated = !t.updatedAt || (nowMs - t.updatedAt) <= DAY;
+    if (prev === undefined) {
+      if (status === "done") {
+        if (t.completedBy && t.completedBy !== myId && freshUpdated) events.push({ kind: "done", task: t });
+      } else if ((status === "pending" || status === "active")
+          && t.creatorId && t.creatorId !== myId && freshCreated
+          && (status === "active" || adminFlag)) {
+        events.push({ kind: "created", task: t });
+      }
+    } else if (status === "done" && prev !== "done") {
+      if (t.completedBy && t.completedBy !== myId && freshUpdated) events.push({ kind: "done", task: t });
+    }
+  }
+  return events;
+}
+/*notif-detect-end*/
+const notifSessionBaseline = new Set();
+function alertNotifEvents(ws, events){
+  if (!state.notifications || !events.length) return;
+  const kinds = [...new Set(events.map(e => e.kind))];
+  playNotifSound(kinds[0]);
+  if (kinds[1]) setTimeout(() => playNotifSound(kinds[1]), 750);
+  const first = events[0];
+  if (events.length === 1) {
+    toast(first.kind === "done"
+      ? "تسک انجام شد ✅ «" + first.task.title + "»"
+      : (normalizeStatus(first.task.status) === "pending"
+          ? "تسک جدید در انتظار تایید ⏳ «" + first.task.title + "»"
+          : "تسک جدید 🆕 «" + first.task.title + "»"));
+  } else {
+    toast("🔔 " + fa(events.length) + " رویداد تازه در «" + ws.name + "»");
+  }
+}
+window.openWorkspaceFromNotification = function(wsId){
+  if (getWs(wsId)) { go("workspace", wsId); return; }
+  syncAll(true).then(() => { if (getWs(wsId)) go("workspace", wsId); });
+};
+window.__notifPermResult = function(granted){
+  state.notifAsked = true;
+  state.notifAskCount = (state.notifAskCount || 0) + 1;
+  state.notifLastAskAt = now();
+  save(); closeSheet();
+  toast(granted ? "اعلان‌ها فعال شد 🔔" : "اجازه اعلان داده نشد؛ از تنظیمات برنامه می‌توانید فعالش کنید");
+  pushNotifConfig();
+  if (view.name === "settings") render();
+};
+function openNotifPermissionSheet(){
+  openSheet(`<h3>🔔 اعلان تسک‌ها</h3>
+    <p style="color:var(--muted);font-size:14.5px;margin:0 0 14px;line-height:2">
+      برای اینکه از تسک‌های تازه و انجام‌شده باخبر شوید، اجازه اعلان لازم است.
+      دو صدای متفاوت می‌شنوید تا بدون نگاه‌کردن به گوشی بفهمید چه اتفاقی افتاده:</p>
+    <div style="display:flex;gap:9px;margin-bottom:18px">
+      <button class="btn ghost" style="flex:1;padding:12px" onclick="previewNotifSound('created')">▶️ صدای تسک جدید</button>
+      <button class="btn ghost" style="flex:1;padding:12px" onclick="previewNotifSound('done')">▶️ صدای انجام‌شده</button>
+    </div>
+    <button class="btn primary block" id="notifEnableBtn">فعال‌کردن اعلان‌ها 🔔</button>
+    <button class="btn ghost block" style="margin-top:10px" onclick="state.notifAsked=true;state.notifAskCount=(state.notifAskCount||0)+1;state.notifLastAskAt=now();save();closeSheet()">بعداً</button>`);
+  $("#notifEnableBtn").onclick = () => {
+    state.notifications = true; save(); pushNotifConfig();
+    if (isAndroidApp() && Android.requestNotificationPermission) {
+      Android.requestNotificationPermission();
+    } else {
+      state.notifAsked = true; save(); closeSheet();
+      toast("صدای اعلان داخل برنامه فعال شد 🔔");
+    }
+  };
+}
+function maybeAskNotifications(){
+  if (!me() || !state.notifications) return;
+  if (!isAndroidApp()) return;
+  if (notifPermissionState() === "granted") return;
+  if ((state.notifAskCount || 0) >= 2) return;                    /* ask at most twice */
+  if (state.notifAsked && now() - (state.notifLastAskAt || 0) < 24 * 3600 * 1000) return;
+  setTimeout(() => { if (me() && !sheetState) openNotifPermissionSheet(); }, 900);
+}
+function toggleNotifications(){
+  state.notifications = !state.notifications;
+  save(); pushNotifConfig(); render();
+  if (state.notifications) {
+    toast("اعلان‌ها روشن شد 🔔");
+    if (isAndroidApp() && notifPermissionState() !== "granted") openNotifPermissionSheet();
+  } else {
+    toast("اعلان‌ها خاموش شد 🔕");
+  }
+}
+setInterval(() => {
+  try {
+    if (isAndroidApp() && Android.setAppForeground && !document.hidden) Android.setAppForeground(true);
+  } catch(e) {}
+}, 15000);
+
+/* ---------- timer ring ---------- */
+const RING_C = 2 * Math.PI * 26;
+function elapsedParts(ms){
+  const s = Math.max(0, Math.floor(ms / 1000));
+  if (s < 60)        return { n: s,                    unit: "ثانیه", frac: s / 60 };
+  const m = Math.floor(s / 60);
+  if (m < 60)        return { n: m,                    unit: "دقیقه", frac: (s % 3600) / 3600 };
+  const h = Math.floor(s / 3600);
+  if (h < 24)        return { n: h,                    unit: "ساعت",  frac: (s % 86400) / 86400 };
+  const d = Math.floor(s / 86400);
+  if (d < 30)        return { n: d,                    unit: "روز",   frac: (s % (30*86400)) / (30*86400) };
+  const mo = Math.floor(d / 30);
+  return { n: mo, unit: "ماه", frac: (d % 30) / 30 };
+}
+function timerHTML(t){
+  const end = t.completedAt || now();
+  const p = elapsedParts(end - t.createdAt);
+  const off = RING_C * (1 - Math.min(1, Math.max(0, p.frac)));
+  return `<div class="timer" data-timer data-created="${t.createdAt}" data-completed="${t.completedAt || ""}">
+    <svg width="44" height="44" viewBox="0 0 66 66">
+      <circle class="track" cx="33" cy="33" r="26" fill="none" stroke-width="7"></circle>
+      <circle class="ring" cx="33" cy="33" r="26" fill="none" stroke-width="7"
+        stroke-dasharray="${RING_C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"></circle>
+    </svg>
+    <div class="center"><span class="num">${fa(p.n)}</span><span class="unit">${p.unit}</span></div>
+  </div>`;
+}
+function tickTimers(){
+  if (document.hidden) return;
+  document.querySelectorAll("[data-timer]").forEach(el => {
+    if (el.dataset.done) return;               // finished timers never change again
+    const created = +el.dataset.created;
+    const completed = el.dataset.completed ? +el.dataset.completed : null;
+    const p = elapsedParts((completed || now()) - created);
+    const key = p.n + "|" + p.unit + "|" + p.frac.toFixed(3);
+    if (el.dataset.last === key) return;       // no DOM writes unless value changed
+    el.dataset.last = key;
+    if (completed) el.dataset.done = "1";
+    const num = el.querySelector(".num"), unit = el.querySelector(".unit"), ring = el.querySelector(".ring");
+    if (num) num.textContent = fa(p.n);
+    if (unit) unit.textContent = p.unit;
+    if (ring) ring.style.strokeDashoffset = (RING_C * (1 - Math.min(1, Math.max(0, p.frac)))).toFixed(2);
+  });
+}
+setInterval(tickTimers, 1000);
+
+const DATE_FMT = (() => { try { return new Intl.DateTimeFormat("fa-IR", { day:"numeric", month:"long" }); } catch(e) { return null; } })();
+const TIME_FMT = (() => { try { return new Intl.DateTimeFormat("fa-IR", { hour:"2-digit", minute:"2-digit" }); } catch(e) { return null; } })();
+function fmtDate(ts){
+  if (DATE_FMT && TIME_FMT) return DATE_FMT.format(ts) + " • " + TIME_FMT.format(ts);
+  return new Date(ts).toLocaleString();
+}
+const initial = name => esc((String(name || "?").trim()[0] || "?").toUpperCase());
+function colorFor(id){
+  let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+}
+/* ---------- profile / workspace photos ---------- */
+const AVATAR_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const validAvatar = a => (typeof a === "string" && AVATAR_RE.test(a)) ? a : null;
+function avatarHTML(name, avatar, color, extraStyle){
+  const img = validAvatar(avatar);
+  const style = img ? "" : `background:linear-gradient(135deg,${color},${color}bb)`;
+  return `<span class="avatar" style="${style}${extraStyle ? ";" + extraStyle : ""}">${img ? `<img src="${img}" alt="">` : initial(name)}</span>`;
+}
+/* center-crop + resize picked image to a small JPEG data URL (<~60KB) */
+function processPhoto(file, cb){
+  if (!file) return;
+  if (!/^image\//.test(file.type || "")) { toast("فایل انتخاب‌شده عکس نیست ❌"); return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+      const render = (size, q) => {
+        const c = document.createElement("canvas"); c.width = c.height = size;
+        c.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        return c.toDataURL("image/jpeg", q);
+      };
+      let out = render(256, 0.8);
+      if (out.length > 60000) out = render(256, 0.62);
+      if (out.length > 60000) out = render(192, 0.6);
+      cb(out);
+    } catch(e) { toast("پردازش عکس انجام نشد ❌"); }
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast("عکس خوانده نشد ❌"); };
+  img.src = url;
+}
+
+/* ---------- sync: Supabase RPC only (v2.2 security model) ----------
+   Identity = own TS- id + secret device token (never shown). Other members
+   are known only by opaque member keys; the server never sends their ids.
+   Mutations are ops (ts_op) applied optimistically, queued offline and
+   replayed in order; ts_pull then replaces server state. */
+function sbConfig(){
+  const customUrl = (state.supabaseUrl || "").trim().replace(/\/+$/, "");
+  const customKey = (state.supabaseKey || "").trim();
+  // Explicit advanced override (including a legacy non-empty v1 config) wins;
+  // otherwise the embedded team Supabase is used with no setup at all.
+  if (state.supabaseCustom || (customUrl && customKey)) return { url: customUrl, key: customKey, custom: true };
+  return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY, custom: false };
+}
+function sbConfigured(){ if (state.demo) return false; const c = sbConfig(); return !!(c.url && c.key); }
+function hasSync(){ return sbConfigured(); }
+
+let authChecked = false;      /* ts_claim validated this session */
+let authLocked = false;       /* ts_auth_failed / ts_locked: recovery screen */
+let lockedReason = "";
+let claimRetryAt = 0;
+
+function secureBytes(n){
+  const buf = new Uint8Array(n);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+  else buf.forEach((_, i) => buf[i] = Math.floor(Math.random() * 256));
+  return buf;
+}
+function genToken(){
+  return [...secureBytes(32)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function rpc(fn, body){
+  const cfg = sbConfig();
+  const res = await fetch(cfg.url + "/rest/v1/rpc/" + fn, {
+    method: "POST",
+    headers: {
+      "apikey": cfg.key,
+      "Authorization": "Bearer " + cfg.key,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body || {})
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch(e) {}
+  if (!res.ok) {
+    const msg = (data && (data.message || data.hint || data.details)) || text || "";
+    const m = String(msg).match(/ts_(auth_failed|locked|forbidden|not_found|bad_input|bad_transition)/);
+    const err = new Error(m ? m[0] : "rpc-http-" + res.status);
+    err.code = m ? m[0] : null;
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+const isAuthError = e => e && (e.code === "ts_auth_failed" || e.code === "ts_locked");
+const isServerReject = e => e && (e.code || e.status === 409);   /* retrying cannot help */
+function opErrorText(e){
+  return {
+    ts_forbidden: "اجازه این کار را ندارید ❌",
+    ts_not_found: "پیدا نشد ❌",
+    ts_bad_transition: "این تغییر وضعیت مجاز نیست ❌",
+    ts_bad_input: "اطلاعات واردشده معتبر نیست ❌"
+  }[(e && e.code) || ""] || "عملیات انجام نشد ❌";
+}
+function setLocked(reason){
+  authLocked = true;
+  lockedReason = reason || "";
+  authChecked = false;
+  disconnectRealtime();
+  render();
+}
+
+/* Claim/validate this device. New + pre-v2.1 users claim here; a claimed
+   account with a different token locks instead of silently re-registering. */
+async function ensureClaim(force){
+  if (state.demo || !me() || authLocked) return false;
+  if (authChecked) return true;
+  if (!sbConfigured()) return false;
+  if (!force && now() < claimRetryAt) return false;
+  if (!state.token) { state.token = genToken(); save(); }
+  let res;
+  try {
+    res = await rpc("ts_claim", {
+      p_user_id: me().id, p_token: state.token,
+      p_name: me().name || null, p_avatar: validAvatar(me().avatar)
+    });
+  } catch(e) {
+    if (isAuthError(e)) { setLocked(e.code); return false; }
+    /* offline / RPC not installed yet: keep local data, retry later */
+    state.pendingClaim = true; claimRetryAt = now() + 30000; lastSyncOk = false; save();
+    return false;
+  }
+  state.pendingClaim = false;
+  authChecked = true;
+  lastSyncOk = true;
+  if (res && res.profile) {
+    if (res.profile.name && !me().name) me().name = res.profile.name;
+    if (validAvatar(res.profile.avatar) && !validAvatar(me().avatar)) me().avatar = res.profile.avatar;
+  }
+  save(); pushNotifConfig();
+  connectRealtime();
+  return true;
+}
+
+/* ---------- ops: optimistic local apply + offline queue + replay ---------- */
+const opResults = new WeakMap();
+const opOpts = new WeakMap();
+let flushing = null;
+function enqueueOp(op, opts){
+  state.opQueue.push(op);
+  if (opts) opOpts.set(op, opts);
+  save();
+  return flushQueue().then(() => opResults.get(op) || { queued: true });
+}
+function flushQueue(){
+  if (flushing) return flushing;
+  const p = (async () => {
+    if (!me() || authLocked || state.demo) return;
+    if (!authChecked && !(await ensureClaim())) return;
+    for (;;) {
+      let sentAny = false;
+      while (state.opQueue.length) {
+        const op = state.opQueue[0];
+        try {
+          const res = await rpc("ts_op", { p_user_id: me().id, p_token: state.token, p_op: op });
+          state.opQueue.shift(); save();
+          opResults.set(op, res || { ok: true });
+          sentAny = true;
+        } catch(e) {
+          if (isAuthError(e)) { setLocked(e.code); return; }
+          if (isServerReject(e)) {
+            state.opQueue.shift(); save();
+            opResults.set(op, { error: e.code || "conflict" });
+            sentAny = true;                       /* pull reverts optimistic state */
+            if (!(opOpts.get(op) || {}).quiet) toast(opErrorText(e));
+            continue;
+          }
+          lastSyncOk = false;                     /* offline: keep queue, replay later */
+          return;
+        }
+      }
+      if (sentAny && authChecked && !authLocked) await pullNow(true);
+      if (!state.opQueue.length) return;          /* ops queued during pull loop again */
+    }
+  })();
+  flushing = p;
+  const clear = () => { if (flushing === p) flushing = null; };
+  p.then(clear, clear);
+  return p;
+}
+
+/* ---------- pull: server state replaces local (pending ops preserved) ---------- */
+const tsOf = v => v ? new Date(v).getTime() : null;
+function mapPullWorkspace(w){
+  const members = (w.members || []).map(m => ({
+    id: m.key, name: m.name, avatar: validAvatar(m.avatar),
+    role: m.role || "member", isMe: !!m.is_me, joinedAt: tsOf(m.joined_at)
+  }));
+  const adminMember = members.find(m => m.id === w.admin_key);
+  const mine = members.find(m => m.isMe);
+  return {
+    id: w.id, name: w.name, color: w.color, avatar: validAvatar(w.avatar),
+    isAdmin: !!w.is_admin || !!(mine && mine.role === "admin"),
+    isOwner: typeof w.is_owner === "boolean" ? w.is_owner : !!(mine && w.admin_key && mine.id === w.admin_key),
+    adminId: w.admin_key || null,
+    adminName: adminMember ? adminMember.name : "",
+    inviteCode: w.invite_code || null,          /* admin only; null for members */
+    myKey: mine ? mine.id : null,
+    createdAt: tsOf(w.created_at), updatedAt: tsOf(w.updated_at), deletedAt: null,
+    members,
+    tasks: (w.tasks || []).map(t => ({
+      id: t.id, title: t.title, desc: t.description || "",
+      creatorId: t.creator_key, creatorName: t.creator_name,
+      status: normalizeStatus(t.status),
+      createdAt: tsOf(t.created_at), updatedAt: tsOf(t.updated_at),
+      completedAt: tsOf(t.completed_at), completedBy: t.completed_by_key || null,
+      completedByName: t.completed_by_name || null
+    })),
+    deletedTaskIds: w.deleted_task_ids || []
+  };
+}
+function stateHash(workspaces, profile){
+  return JSON.stringify({
+    p: profile ? [profile.name, validAvatar(profile.avatar)] : null,
+    w: workspaces
+  });
+}
+let lastPullAt = 0;
+async function pullNow(force){
+  if (!me() || authLocked || state.demo || !authChecked) return false;
+  if (!force && now() - lastPullAt < 800) return true;                  /* coalesce op+poll pulls */
+  lastPullAt = now();
+  let data;
+  try {
+    data = await rpc("ts_pull", { p_user_id: me().id, p_token: state.token });
+  } catch(e) {
+    if (isAuthError(e)) { setLocked(e.code); return false; }
+    lastSyncOk = false;
+    return false;
+  }
+  lastSyncOk = true;
+  /* what the offline queue still owes the server: keep those local effects */
+  const q = state.opQueue;
+  const createWsIds = new Set(q.filter(o => o.type === "create_workspace").map(o => o.workspace_id));
+  const goneWsIds = new Set(q.filter(o => o.type === "leave_workspace" || o.type === "delete_workspace").map(o => o.workspace_id));
+  const updateWsIds = new Set(q.filter(o => o.type === "update_workspace").map(o => o.workspace_id));
+  const createTaskIds = new Set(q.filter(o => o.type === "create_task").map(o => o.task_id));
+  const editTaskIds = new Set(q.filter(o => o.type === "edit_task" || o.type === "set_task_status").map(o => o.task_id));
+  const deleteTaskIds = new Set(q.filter(o => o.type === "delete_task").map(o => o.task_id));
+  const profilePending = q.some(o => o.type === "update_profile");
+  const localById = new Map(state.workspaces.map(w => [w.id, w]));
+
+  const next = [];
+  for (const raw of (data && data.workspaces) || []) {
+    if (raw.deleted_at || goneWsIds.has(raw.id)) continue;    /* deleted: removed locally */
+    const ws = mapPullWorkspace(raw);
+    const local = localById.get(ws.id);
+    if (local && updateWsIds.has(ws.id)) {
+      ws.name = local.name; ws.color = local.color; ws.avatar = validAvatar(local.avatar);
+    }
+    if (local && profilePending) {
+      const myMember = ws.members.find(m => m.isMe);
+      if (myMember) { myMember.name = me().name; myMember.avatar = validAvatar(me().avatar); }
+    }
+    ws.tasks = ws.tasks.filter(t => !deleteTaskIds.has(t.id));
+    if (local) {
+      ws.tasks = ws.tasks.map(t => {
+        if (!editTaskIds.has(t.id)) return t;
+        return local.tasks.find(x => x.id === t.id) || t;
+      });
+      for (const t of local.tasks) {
+        if (createTaskIds.has(t.id) && !ws.tasks.some(x => x.id === t.id)) ws.tasks.push(t);
+      }
+    }
+    next.push(ws);
+  }
+  for (const ws of state.workspaces) {
+    if (createWsIds.has(ws.id) && !next.some(w => w.id === ws.id)) next.push(ws);
+  }
+  const nextProfile = profilePending || !(data && data.profile)
+    ? me()
+    : { ...me(), name: data.profile.name || me().name, avatar: validAvatar(data.profile.avatar) };
+
+  if (stateHash(next, nextProfile) === stateHash(state.workspaces, me())) {
+    return true;                                              /* unchanged: no save/re-render */
+  }
+  const viewedGone = view.name === "workspace" && view.wsId &&
+    localById.has(view.wsId) && !next.some(w => w.id === view.wsId);
+  for (const ws of next) {
+    const before = localById.get(ws.id);
+    if (!before || !notifSessionBaseline.has(ws.id)) { notifSessionBaseline.add(ws.id); continue; }
+    alertNotifEvents(ws, detectNotifEvents(before.tasks, ws.tasks, ws.myKey, ws.isAdmin, now()));
+  }
+  state.workspaces = next;
+  state.profile = nextProfile;
+  save(); pushNotifConfig();
+  if (viewedGone) { go("home"); toast("این فضای کاری دیگر در دسترس نیست"); }
+  else if (!sheetState) render();
+  return true;
+}
+
+let syncing = false, syncQueued = false, syncQueuedForce = false;
+async function syncAll(force){
+  if (!hasSync() || !me() || authLocked || state.demo) return;
+  if (syncing) { syncQueued = true; syncQueuedForce = syncQueuedForce || !!force; return; }
+  syncing = true;
+  try {
+    if (!authChecked && !(await ensureClaim(force))) return;
+    await flushQueue();                                       /* flush pulls after ops */
+    if (!state.opQueue.length) await pullNow(force);
+  } finally {
+    syncing = false;
+    if (syncQueued) { const f = syncQueuedForce; syncQueued = false; syncQueuedForce = false; syncAll(f); }
+  }
+}
+function syncSoon(){
+  if (!hasSync()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => syncAll(), 600);
+}
+function startPolling(){
+  clearInterval(pollTimer);
+  if (!hasSync()) return;
+  pollTimer = setInterval(() => { if (!document.hidden && me() && !authLocked) syncAll(); }, 5000);
+}
+document.addEventListener("visibilitychange", () => {
+  try { if (isAndroidApp() && Android.setAppForeground) Android.setAppForeground(!document.hidden); } catch(e) {}
+  if (!document.hidden && me() && !authLocked) { connectRealtime(); syncAll(); tickTimers(); }
+});
+
+/* ---------- realtime: broadcast topic taskshare / event ts_change ---------- */
+let rtSocket = null, rtRef = 0, rtHeartbeat = null, rtReconnectT = null, rtBackoff = 2000, rtWanted = false, rtPullT = null;
+function connectRealtime(){
+  if (state.demo || !me() || authLocked || !authChecked || !sbConfigured()) return;
+  if (rtSocket && (rtSocket.readyState === 0 || rtSocket.readyState === 1)) return;
+  rtWanted = true;
+  const cfg = sbConfig();
+  const wsUrl = cfg.url.replace(/^http/, "ws") +
+    "/realtime/v1/websocket?apikey=" + encodeURIComponent(cfg.key) + "&vsn=1.0.0";
+  let sock;
+  try { sock = new WebSocket(wsUrl); } catch(e) { return; }
+  rtSocket = sock;
+  sock.onopen = () => {
+    rtBackoff = 2000;
+    try {
+      sock.send(JSON.stringify({
+        topic: "realtime:taskshare", event: "phx_join",
+        payload: { config: { broadcast: { ack: false, self: false }, presence: { key: "" }, private: false } },
+        ref: String(++rtRef)
+      }));
+    } catch(e) {}
+    clearInterval(rtHeartbeat);
+    rtHeartbeat = setInterval(() => {
+      try {
+        if (sock.readyState === 1) sock.send(JSON.stringify({
+          topic: "phoenix", event: "heartbeat", payload: {}, ref: String(++rtRef)
+        }));
+      } catch(e) {}
+    }, 25000);
+  };
+  sock.onmessage = ev => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg && msg.event === "ts_change") {
+        clearTimeout(rtPullT);
+        rtPullT = setTimeout(() => { if (!document.hidden) syncAll(true); }, 400);
+      }
+    } catch(e) {}
+  };
+  sock.onclose = () => {
+    clearInterval(rtHeartbeat);
+    if (rtSocket === sock) rtSocket = null;
+    if (rtWanted && me() && !authLocked) {
+      clearTimeout(rtReconnectT);
+      rtReconnectT = setTimeout(connectRealtime, rtBackoff);
+      rtBackoff = Math.min(30000, rtBackoff * 2);
+    }
+  };
+  sock.onerror = () => { try { sock.close(); } catch(e) {} };
+}
+function disconnectRealtime(){
+  rtWanted = false;
+  clearTimeout(rtReconnectT);
+  clearInterval(rtHeartbeat);
+  if (rtSocket) { try { rtSocket.close(); } catch(e) {} rtSocket = null; }
+}
+
+/* ---------- navigation ---------- */
+function go(name, wsId, push = true){
+  view = { name, wsId: wsId || null };
+  if (push) { try { history.pushState({ name, wsId: view.wsId }, ""); } catch(e) {} }
+  render();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("popstate", e => {
+  if (sheetState) { hideSheetUI(); return; }
+  const s = e.state || { name: "home" };
+  view = { name: s.name || "home", wsId: s.wsId || null };
+  render();
+});
+const LOGO_HTML = `<img src="icons/icon-192.png" alt="Task Share">`;
+const themeIcon = () => state.theme === "dark" ? "☀️" : "🌙";
+
+function fabHTML(){
+  if (!me()) return "";
+  if (view.name === "workspace" && getWs(view.wsId)) {
+    const ws = getWs(view.wsId);
+    return `<div class="fab-wrap">
+      <button class="fab" style="background:linear-gradient(135deg,${ws.color},${ws.color}bb);box-shadow:0 14px 32px ${ws.color}66"
+        onclick="openTaskSheet('${ws.id}')" title="تسک جدید" aria-label="تسک جدید">+</button>
+    </div>`;
+  }
+  if (view.name === "home") {
+    return `<div class="fab-wrap">
+      <div class="fab-menu" id="fabMenu">
+        <button class="fab-item" onclick="openJoinSheet()"><span class="ic">🔗</span> پیوستن با کد دعوت</button>
+        <button class="fab-item" onclick="openCreateWsSheet()"><span class="ic">✨</span> ساخت فضای کاری</button>
+      </div>
+      <button class="fab" onclick="document.getElementById('fabMenu').classList.toggle('on')" title="جدید" aria-label="جدید">+</button>
+    </div>`;
+  }
+  return "";
+}
+function render(){
+  applyTheme();
+  const app = $("#app");
+  if (authLocked && me()) { app.innerHTML = viewLocked(); $("#fab-root").innerHTML = ""; bindLocked(); return; }
+  if (!me()) { app.innerHTML = viewOnboarding(); $("#fab-root").innerHTML = ""; bindOnboarding(); return; }
+  if (view.name === "workspace" && getWs(view.wsId)) { app.innerHTML = viewWorkspace(getWs(view.wsId)); }
+  else if (view.name === "settings") { app.innerHTML = viewSettings(); }
+  else { view = { name: "home", wsId: null }; app.innerHTML = viewHome(); }
+  $("#fab-root").innerHTML = fabHTML();
+  tickTimers();
+  startStatBalls();
+}
+
+/* ---------- onboarding ---------- */
+function viewOnboarding(){
+  return `<div class="view on onboard">
+    <div class="logo-badge">${LOGO_HTML}</div>
+    <h1>Task Share</h1>
+    <p>فضای کاری مشترک تیم شما؛ تسک بسازید، به اشتراک بگذارید و با هم جلو ببرید.</p>
+    <div class="card">
+      <div class="field">
+        <label>اسم شما</label>
+        <input id="obName" placeholder="مثلاً: علی رضایی" autocomplete="name" maxlength="40">
+        <div class="hint">با ثبت اسم، یک شناسه شخصی برایتان ساخته می‌شود که در «پروفایل و تنظیمات» می‌بینید؛ آن را در جای امنی نگه دارید. ⚠️ هرکس شناسه شما را داشته باشد می‌تواند حسابتان را بازیابی کند؛ آن را به کسی ندهید.</div>
+      </div>
+      <button class="btn primary block" id="obStart">شروع کنیم 🚀</button>
+      <button class="btn ghost block" style="margin-top:10px" onclick="openRecoverySheet()">🔑 قبلاً حساب داشته‌ام؛ بازیابی با شناسه شخصی</button>
+    </div>
+  </div>`;
+}
+function bindOnboarding(){
+  const input = $("#obName");
+  const start = () => {
+    const name = input.value.trim();
+    if (!name) { toast("لطفاً اسمتان را وارد کنید"); input.focus(); return; }
+    state.profile = { id: uid("TS"), name, createdAt: now() };
+    state.token = genToken();
+    state.pendingClaim = true;
+    save(); go("home");
+    toast("خوش آمدید " + name + " 👋");
+    pushNotifConfig();
+    initAuth();               /* claims account on the server */
+  };
+  $("#obStart").onclick = start;
+  input.addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+  setTimeout(() => input.focus(), 350);
+}
+
+/* ---------- locked / recovery screen (token rejected) ---------- */
+function viewLocked(){
+  return `<div class="view on onboard">
+    <div class="logo-badge">${LOGO_HTML}</div>
+    <h1>Task Share</h1>
+    <p>${lockedReason === "ts_locked"
+      ? "به‌خاطر چند تلاش ناموفق، دسترسی موقتاً قفل شده است؛ حدود ۱۵ دقیقه دیگر دوباره تلاش کنید."
+      : "دسترسی این دستگاه به حساب شما تایید نشد؛ شاید حساب روی دستگاه دیگری فعال شده باشد."}
+      برای ورود دوباره، شناسه شخصی‌تان را وارد کنید.</p>
+    <div class="card">
+      <div class="field"><label>شناسه شخصی</label>
+        <input id="lockedId" class="ltr" placeholder="TS-AB12CD" maxlength="20" autocapitalize="characters"
+          value="${esc(me().id)}"></div>
+      <div class="hint" style="margin:-6px 0 14px">⚠️ شناسه شخصی مثل رمز حساب است؛ هرکس آن را داشته باشد می‌تواند حساب را بازیابی کند. آن را به کسی ندهید.</div>
+      <button class="btn primary block" id="lockedBtn">بازیابی و ورود 🔑</button>
+      <button class="btn ghost block" style="margin-top:10px" id="lockedNew">شروع با حساب جدید</button>
+    </div>
+  </div>`;
+}
+function bindLocked(){
+  const btn = $("#lockedBtn");
+  if (btn) btn.onclick = () => recoverAccount($("#lockedId").value, btn);
+  const nb = $("#lockedNew");
+  if (nb) nb.onclick = () => confirmSheet("شروع با حساب جدید",
+    "حساب و فضاهای کاری فعلی روی این دستگاه کنار گذاشته می‌شود و با یک حساب تازه شروع می‌کنید. مطمئن هستید؟",
+    "بله، حساب جدید", () => {
+      disconnectRealtime();
+      state.profile = null; state.token = "";
+      state.pendingClaim = false;
+      state.workspaces = []; state.opQueue = [];
+      authLocked = false; authChecked = false; lockedReason = "";
+      notifSessionBaseline.clear();
+      save(); go("home");
+    }, true);
+}
+
+/* ---------- home ---------- */
+function viewHome(){
+  const list = [...state.workspaces].sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+  const rows = list.map(ws => {
+    const active = ws.tasks.filter(t => normalizeStatus(t.status) === "active").length;
+    const pendingN = visiblePendingTasks(ws).length;
+    const last = ws.tasks.length ? ws.tasks.reduce((a,t)=>Math.max(a,t.updatedAt||0),0) : ws.createdAt;
+    return `<button class="ws-row" onclick="go('workspace','${ws.id}')">
+      ${avatarHTML(ws.name, ws.avatar, ws.color)}
+      <span class="grow">
+        <span class="name">${esc(ws.name)}</span>
+        <span class="meta" style="display:block">${fa(ws.members.length)} عضو • ${active ? fa(active) + " تسک فعال" : "تسک فعالی نیست"}${pendingN ? " • " + fa(pendingN) + " در انتظار تایید" : ""} • ${fmtDate(last)}</span>
+      </span>
+      ${isAdmin(ws) ? `<span class="pill admin">ادمین</span>` : ""}
+      ${pendingN ? `<span class="pill" style="background:var(--warn);color:#fff">${fa(pendingN)} ⏳</span>` : ""}
+      ${active ? `<span class="pill count">${fa(active)}</span>` : ""}
+    </button>`;
+  }).join("");
+  return `<div class="view on">
+    <header class="topbar">
+      <span class="logo-badge">${LOGO_HTML}</span>
+      <div><h1>Task Share</h1><div class="sub">سلام ${esc(me().name)} 👋${hasSync() ? ` <span class="sync-wrap"><span class="sync-dot ${(navigator.onLine && lastSyncOk!==false)?"ok":"err"}"></span>${(navigator.onLine && lastSyncOk!==false)?"متصل":"قطع"}</span>` : ""}</div></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" onclick="toggleTheme()" title="تم روز/شب">${themeIcon()}</button>
+      <button class="avatar" style="${validAvatar(me().avatar) ? "" : `background:linear-gradient(135deg,${colorFor(me().id)},${colorFor(me().id)}bb)`}" onclick="go('settings')" title="پروفایل و تنظیمات">${validAvatar(me().avatar) ? `<img src="${validAvatar(me().avatar)}" alt="">` : initial(me().name)}</button>
+    </header>
+    <div class="section-pad">
+      <div class="section-title">فضاهای کاری من</div>
+      ${list.length ? rows : `<div class="empty"><div class="big">🗂️</div><h3>هنوز فضای کاری ندارید</h3>
+        <p>با دکمه + یک فضای کاری بسازید یا با کد دعوتی که ادمین داده، به فضای کاری او بپیوندید.</p></div>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- workspace ---------- */
+function statusBadge(t){
+  const status = normalizeStatus(t.status);
+  if (status === "pending") return `<span class="badge pending">در انتظار تایید ⏳</span>`;
+  if (status === "done") return `<span class="badge done">انجام‌شده ✓</span>`;
+  if (status === "rejected") return `<span class="badge rejected">ردشده ✕</span>`;
+  return `<span class="badge active">فعال</span>`;
+}
+function taskCard(ws, t){
+  const admin = isAdmin(ws);
+  const mine = t.creatorId === myKey(ws);
+  const status = normalizeStatus(t.status);
+  let actions = "";
+  if (status === "pending") {
+    if (admin) actions += `<button class="btn ok" onclick="setTaskStatus('${ws.id}','${t.id}','active')">✓ تایید و انتشار</button>
+                           <button class="btn bad" onclick="setTaskStatus('${ws.id}','${t.id}','rejected')">✕ رد</button>`;
+    if (canEditTask(ws, t)) actions += `<button class="btn ghost" onclick="openTaskSheet('${ws.id}','${t.id}')">✏️ ویرایش</button>`;
+    if (admin) actions += `<button class="btn bad" onclick="confirmDeleteTask('${ws.id}','${t.id}')">🗑️ حذف</button>`;
+  } else if (status === "active") {
+    if (admin) actions += `<button class="btn ok" onclick="setTaskStatus('${ws.id}','${t.id}','done')">✓ انجام شد</button>
+                           <button class="btn bad" onclick="setTaskStatus('${ws.id}','${t.id}','rejected')">✕ رد</button>`;
+    if (canEditTask(ws, t)) actions += `<button class="btn ghost" onclick="openTaskSheet('${ws.id}','${t.id}')">✏️ ویرایش</button>`;
+    if (admin) actions += `<button class="btn bad" onclick="confirmDeleteTask('${ws.id}','${t.id}')">🗑️ حذف</button>`;
+  } else {
+    if (admin) actions += `<button class="btn ok" onclick="setTaskStatus('${ws.id}','${t.id}','active')">↩️ بازگردانی به فعال</button>
+                           <button class="btn ghost" onclick="openTaskSheet('${ws.id}','${t.id}')">✏️ ویرایش</button>
+                           <button class="btn bad" onclick="confirmDeleteTask('${ws.id}','${t.id}')">🗑️ حذف</button>`;
+  }
+  const creator = ws.members.find(m => m.id === t.creatorId);
+  const creatorAva = creator && validAvatar(creator.avatar)
+    ? `<img class="creator-ava" src="${validAvatar(creator.avatar)}" alt=""> ` : "👤 ";
+  const doneMeta = t.completedAt ? `<span>${t.status === "done" ? "تایید" : "رد"}: ${fmtDate(t.completedAt)}${t.completedByName ? " توسط " + esc(t.completedByName) : ""}</span>` : "";
+  return `<article class="task ${status}" style="--ws-color:${ws.color}">
+    ${timerHTML(t)}
+    <div class="task-top">
+      <div class="task-main">
+        <div class="task-title">${esc(t.title)}</div>
+        <div class="task-meta">
+          ${statusBadge(t)}
+          <span>${creatorAva}${esc(t.creatorName)}${mine ? " (شما)" : ""}</span>
+          <span>🕐 ${fmtDate(t.createdAt)}</span>
+          ${doneMeta}
+        </div>
+      </div>
+    </div>
+    ${actions ? `<div class="task-actions">${actions}</div>` : ""}
+    <button class="desc-btn ${t.desc ? "has" : ""}" onclick="toggleDesc(this)">📄 ${t.desc ? "حاوی توضیحات" : "فاقد توضیحات"} <span class="chev">▾</span></button>
+    <div class="desc-body">${t.desc ? esc(t.desc) : `<span class="none">توضیحی برای این تسک ثبت نشده است.</span>`}</div>
+  </article>`;
+}
+function toggleDesc(btn){
+  btn.classList.toggle("open");
+  btn.nextElementSibling.classList.toggle("open");
+}
+let finishedOpen = false;
+function viewWorkspace(ws){
+  const pending = visiblePendingTasks(ws).sort((a,b) => b.createdAt - a.createdAt);
+  const active = ws.tasks.filter(t => normalizeStatus(t.status) === "active").sort((a,b) => b.createdAt - a.createdAt);
+  const finished = ws.tasks.filter(t => ["done","rejected"].includes(normalizeStatus(t.status))).sort((a,b) => (b.completedAt||0) - (a.completedAt||0));
+  const doneN = ws.tasks.filter(t => normalizeStatus(t.status) === "done").length;
+  const rejN = ws.tasks.filter(t => normalizeStatus(t.status) === "rejected").length;
+  return `<div class="view on">
+    <header class="topbar">
+      <button class="icon-btn" onclick="go('home')" title="بازگشت">→</button>
+      <div style="min-width:0"><h1 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ws.name)}</h1>
+      <div class="sub">${fa(ws.members.length)} عضو ${isAdmin(ws) ? "• شما ادمین هستید 👑" : "• ادمین: " + esc(ws.adminName || "")}</div></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" onclick="toggleTheme()" title="تم روز/شب">${themeIcon()}</button>
+      <button class="icon-btn" onclick="openWsSettings('${ws.id}')" title="تنظیمات فضای کاری">⚙️</button>
+    </header>
+    <div class="ws-hero" style="background:linear-gradient(135deg,${ws.color},${ws.color}99)">
+      <div class="hero-row">${avatarHTML(ws.name, ws.avatar, ws.color)}
+        <div style="min-width:0"><h2>${esc(ws.name)}</h2>
+        <div class="meta">${isAdmin(ws)
+          ? (ws.inviteCode ? "کد دعوت را به همکاران بدهید تا به اینجا بپیوندند:" : "کد دعوت بعد از همگام‌سازی اینجا نمایش داده می‌شود.")
+          : fa(ws.members.length) + " عضو • شما عضو این فضای کاری هستید"}</div></div>
+      </div>
+      ${isAdmin(ws) && ws.inviteCode ? `<button class="id-chip" onclick="copyText('${ws.inviteCode}','کد دعوت کپی شد ✅')">${ws.inviteCode} ⧉</button>
+      <button class="id-chip" onclick="shareWs('${ws.id}')">اشتراک‌گذاری 📤</button>` : ""}
+    </div>
+    <div class="stats">
+      <div class="stat"><canvas class="balls" data-count="${pending.length}" data-color="#f59e0b"></canvas><b>${pending.length===0?'0':fa(pending.length)}</b><span>در انتظار تایید</span></div>
+      <div class="stat"><canvas class="balls" data-count="${active.length}" data-color="#3b82f6"></canvas><b>${active.length===0?'0':fa(active.length)}</b><span>تسک فعال</span></div>
+      <div class="stat"><b>${doneN===0?'0':fa(doneN)}</b><span>انجام‌شده</span></div>
+      <div class="stat"><b>${rejN===0?'0':fa(rejN)}</b><span>ردشده</span></div>
+    </div>
+    ${pending.length ? `${pending.map(t => taskCard(ws, t)).join("")}` : ""}
+    ${active.length ? active.map(t => taskCard(ws, t)).join("") :
+      `<div class="empty" style="padding:26px 30px"><div class="big" style="font-size:38px">🎉</div><h3>تسک فعالی نیست</h3><p>از دکمه + شناور تسک بسازید${isAdmin(ws) ? "." : "؛ بعد از تایید ادمین اینجا منتشر می‌شود."}</p></div>`}
+    <button class="collapse-head ${finishedOpen ? "open" : ""}" onclick="finishedOpen=!finishedOpen;render()">
+      📦 تسک‌های انجام‌شده و ردشده <span class="pill">${fa(finished.length)}</span><span class="chev">▾</span>
+    </button>
+    <div class="collapse-body ${finishedOpen ? "on" : ""}">
+      ${finished.length ? finished.map(t => taskCard(ws, t)).join("") :
+        `<div class="empty" style="padding:26px"><p>هنوز تسک انجام‌شده یا ردشده‌ای وجود ندارد.</p></div>`}
+    </div>
+  </div>`;
+}
+function shareWs(wsId){
+  const ws = getWs(wsId);
+  if (!ws || !isAdmin(ws) || !ws.inviteCode) { toast("فقط ادمین می‌تواند کد دعوت را به اشتراک بگذارد"); return; }
+  shareText("Task Share", `به فضای کاری «${ws.name}» در Task Share بپیوندید.\nکد دعوت: ${ws.inviteCode}`);
+}
+
+/* ---------- settings / profile ---------- */
+function viewSettings(){
+  const p = me();
+  return `<div class="view on">
+    <header class="topbar">
+      <button class="icon-btn" onclick="go('home')">→</button>
+      <div><h1>پروفایل و تنظیمات</h1><div class="sub">Task Share نسخه ${fa(APP_VERSION)}</div></div>
+    </header>
+    <div class="section-pad">
+      <div class="card" style="margin-bottom:16px;text-align:center">
+        ${avatarHTML(p.name, p.avatar, colorFor(p.id), "width:78px;height:78px;font-size:32px;margin:0 auto 10px")}
+        <div style="font-weight:900;font-size:21px">${esc(p.name)}</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+          <button class="btn ghost" style="padding:7px 14px;font-size:13px" onclick="document.getElementById('profilePhoto').click()">📷 ${validAvatar(p.avatar) ? "تغییر عکس پروفایل" : "عکس پروفایل"}</button>
+          ${validAvatar(p.avatar) ? `<button class="btn bad" style="padding:7px 14px;font-size:13px" onclick="removeProfilePhoto()">حذف عکس</button>` : ""}
+        </div>
+        <input type="file" id="profilePhoto" accept="image/*" class="hidden" onchange="onProfilePhoto(this)">
+        <button class="pill" style="margin-top:12px;font-size:13.5px;padding:7px 16px;direction:ltr;letter-spacing:.5px"
+          onclick="copyText('${p.id}','شناسه شخصی کپی شد ✅')">${p.id} ⧉</button>
+        <div style="color:var(--muted);font-size:12.5px;margin-top:8px;line-height:1.9">شناسه شخصی و خصوصی شما؛ برای بازیابی حساب روی گوشی دیگر فقط همین شناسه لازم است.<br>⚠️ هرکس این شناسه را داشته باشد می‌تواند وارد حسابتان شود؛ آن را به هیچ‌کس ندهید.</div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <button class="set-row" onclick="openEditName()"><span class="ic">✏️</span><span class="grow">تغییر اسم</span><span>‹</span></button>
+        <div class="set-row"><span class="ic">${themeIcon()}</span><span class="grow">تم تیره (شب)<div class="sub">حالت فعلی: ${state.theme === "dark" ? "شب 🌙" : "روز ☀️"}</div></span>
+          <button class="switch ${state.theme === "dark" ? "on" : ""}" onclick="toggleTheme()" aria-label="تم شب"></button></div>
+        <button class="set-row" onclick="openRecoverySheet()"><span class="ic">🔑</span>
+          <span class="grow">بازیابی حساب<div class="sub">ورود به حساب قبلی فقط با شناسه شخصی</div></span><span>‹</span></button>
+        <button class="set-row" onclick="manualSync()"><span class="ic">🔄</span><span class="grow">همگام‌سازی همین حالا</span><span>‹</span></button>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="set-row"><span class="ic">🔔</span><span class="grow">اعلان‌ها
+          <div class="sub">${isAndroidApp()
+            ? (notifPermissionState() === "granted" ? "اجازه اعلان داده شده است ✅" : "اجازه اعلان اندروید داده نشده است ⚠️")
+            : "در نسخه وب، صدا فقط وقتی برنامه باز است پخش می‌شود"}</div></span>
+          <button class="switch ${state.notifications ? "on" : ""}" onclick="toggleNotifications()" aria-label="اعلان‌ها"></button></div>
+        <button class="set-row" onclick="previewNotifSound('created')"><span class="ic">🆕</span>
+          <span class="grow">پخش صدای نمونه «تسک جدید»<div class="sub">صدای انتخابی شما</div></span><span>▶️</span></button>
+        <button class="set-row" onclick="previewNotifSound('done')"><span class="ic">✅</span>
+          <span class="grow">پخش صدای نمونه «تسک انجام شد»<div class="sub">صدای انتخابی شما</div></span><span>▶️</span></button>
+        ${isAndroidApp() && notifPermissionState() !== "granted" ? `<button class="set-row" onclick="Android.openNotificationSettings()"><span class="ic">⚙️</span>
+          <span class="grow">بازکردن تنظیمات اعلان اندروید<div class="sub">اگر اجازه را قبلاً رد کرده‌اید، از اینجا فعالش کنید</div></span><span>‹</span></button>` : ""}
+        ${isAndroidApp() ? `<div class="set-row"><span class="ic">🔋</span><span class="grow">رسیدن مطمئن اعلان‌ها
+          <div class="sub">بعضی گوشی‌ها (مثل شیائومی) برنامه‌های پس‌زمینه را می‌بندند؛ برای Task Share «شروع خودکار» را روشن و محدودیت باتری را بردارید تا اعلان‌ها همیشه برسند.</div></span></div>` : ""}
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="set-row"><span class="ic">⬆️</span><span class="grow">به‌روزرسانی برنامه
+          <div class="sub">نسخه فعلی: ${fa(APP_VERSION)}</div></span></div>
+        <div id="updateStatus" class="sub" style="padding:0 4px"></div>
+        <button class="btn primary block" style="margin-top:10px" onclick="checkWebUpdate()">بررسی به‌روزرسانی</button>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        ${deferredInstall ? `<button class="set-row" onclick="installPwa()"><span class="ic">📲</span><span class="grow">نصب Task Share روی دستگاه</span><span>‹</span></button>` : ""}
+        <div class="set-row"><span class="ic">🍎</span><span class="grow">نصب روی آیفون<div class="sub">در Safari دکمه Share ← «Add to Home Screen» را بزنید (نسخه وب باید روی HTTPS باشد).</div></span></div>
+      </div>
+    </div>
+  </div>`;
+}
+/* ---------- stat card bouncing balls (v2.3) ---------- */
+let statBallRaf = null;
+const statBallState = {};   /* color -> balls[], preserved across renders */
+function seededBallWeb(i, seed){
+  let s = ((seed * 2654435761 + i * 40503 + 12345) >>> 0) & 0x7fffffff;
+  const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 2147483648; };
+  const ang = rnd() * Math.PI * 2, sp = 0.35 + rnd() * 0.35;
+  return { x: .15 + rnd() * .7, y: .2 + rnd() * .6,
+           vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp * 1.6, trail: [] };
+}
+function startStatBalls(){
+  if (statBallRaf) cancelAnimationFrame(statBallRaf);
+  statBallRaf = null;
+  const canvases = [...document.querySelectorAll("canvas.balls")];
+  const jobs = canvases.map(cv => {
+    const count = Math.min(parseInt(cv.dataset.count || "0", 10) || 0, 30);
+    const color = cv.dataset.color;
+    const balls = statBallState[color] || (statBallState[color] = []);
+    const seed = color === "#f59e0b" ? 7 : 13;
+    while (balls.length < count) balls.push(seededBallWeb(balls.length, seed));
+    balls.length = count;
+    return { cv, ctx: cv.getContext("2d"), color, balls };
+  }).filter(j => j.balls.length > 0);
+  if (!jobs.length) return;
+  let last = 0;
+  const step = now => {
+    const dt = last ? Math.min((now - last) / 1000, .05) : 0;
+    last = now;
+    for (const j of jobs) {
+      if (!j.cv.isConnected) continue;
+      const w = j.cv.clientWidth, h = j.cv.clientHeight;
+      if (!w || !h) continue;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (j.cv.width !== w * dpr || j.cv.height !== h * dpr) {
+        j.cv.width = w * dpr; j.cv.height = h * dpr;
+      }
+      const ctx = j.ctx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const r = 3.2;
+      for (const b of j.balls) {
+        b.trail.unshift([b.x, b.y]);
+        if (b.trail.length > 9) b.trail.length = 9;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.x < .06) { b.x = .06; b.vx = Math.abs(b.vx); }
+        if (b.x > .94) { b.x = .94; b.vx = -Math.abs(b.vx); }
+        if (b.y < .10) { b.y = .10; b.vy = Math.abs(b.vy); }
+        if (b.y > .90) { b.y = .90; b.vy = -Math.abs(b.vy); }
+        b.trail.forEach((p, i) => {
+          const f = 1 - (i + 1) / (b.trail.length + 1);
+          ctx.globalAlpha = .28 * f;
+          ctx.fillStyle = j.color;
+          ctx.beginPath();
+          ctx.arc(p[0] * w, p[1] * h, r * (.35 + .55 * f), 0, 7);
+          ctx.fill();
+        });
+        const cx = b.x * w, cy = b.y * h;
+        ctx.globalAlpha = .25; ctx.fillStyle = j.color;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 2.1, 0, 7); ctx.fill();
+        ctx.globalAlpha = .85;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+        ctx.globalAlpha = .75; ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(cx - r * .3, cy - r * .3, r * .38, 0, 7); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+    statBallRaf = requestAnimationFrame(step);
+  };
+  statBallRaf = requestAnimationFrame(step);
+}
+
+/* ---------- update check, web notice only (v2.3) ---------- */
+async function checkWebUpdate(){
+  const box = document.getElementById("updateStatus");
+  if (!box) return;
+  box.textContent = "در حال بررسی…";
+  try {
+    const base = sbConfig().url;
+    const res = await fetch(base + "/storage/v1/object/public/taskshare-updates/version.json?t=" + Date.now(),
+      { cache: "no-store" });
+    if (res.status === 404 || res.status === 400) {
+      box.textContent = "سرور به‌روزرسانی هنوز آماده نیست؛ بعداً دوباره تلاش کنید.";
+      return;
+    }
+    if (!res.ok) throw new Error("http-" + res.status);
+    const v = await res.json();
+    if (v && v.versionCode > APP_VERSION_CODE) {
+      box.innerHTML = "نسخه جدید " + fa(v.versionName || "") + " آماده است 🎉" +
+        (v.changelog ? "<br>" + esc(v.changelog).replace(/\n/g, "<br>") : "") +
+        "<br>در نسخه اندروید از همین بخش دانلود و نصب می‌شود؛ نسخه وب با بازکردن دوباره صفحه به‌روز می‌شود.";
+    } else {
+      box.textContent = "برنامه به‌روز است ✅ (آخرین نسخه: " + fa((v && v.versionName) || APP_VERSION) + ")";
+    }
+  } catch(e) {
+    box.textContent = "بررسی انجام نشد ❌ اتصال اینترنت را بررسی کنید.";
+  }
+}
+async function manualSync(){
+  if (!hasSync()) { toast("اتصال فعالی وجود ندارد"); return; }
+  toast("در حال همگام‌سازی…");
+  await syncAll(true);
+  if (!authLocked) toast(lastSyncOk ? "همگام‌سازی انجام شد ✅" : "اتصال برقرار نشد ❌");
+  render();
+}
+function exportBackup(){
+  const safeState = { ...state, token: "", pendingClaim: false, supabaseKey: "" };
+  const data = JSON.stringify({ app: "TaskShare", version: 2, exportedAt: now(), state: safeState }, null, 2);
+  try {
+    const blob = new Blob([data], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "taskshare-backup.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("فایل پشتیبان دانلود شد ✅");
+  } catch(e) { copyText(data, "پشتیبان در حافظه کپی شد ✅"); }
+}
+function importBackup(input){
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const s = parsed.state || parsed;
+      if (!s || !Array.isArray(s.workspaces)) throw new Error("bad");
+      state = normalizeState(s);
+      authLocked = false; authChecked = false; lockedReason = "";
+      notifSessionBaseline.clear();
+      save(); applyTheme(); startPolling(); go("home");
+      toast("پشتیبان بازیابی شد ✅");
+      initAuth();
+    } catch(e) { toast("فایل پشتیبان معتبر نیست ❌"); }
+  };
+  reader.readAsText(file);
+  input.value = "";
+}
+async function installPwa(){
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch(e) {}
+  deferredInstall = null; render();
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (view.name === "settings") render(); });
+
+/* ---------- sheets ---------- */
+function openSheet(html){
+  if (!sheetState) { try { history.pushState({ name: view.name, wsId: view.wsId, sheet: true }, ""); } catch(e) {} }
+  sheetState = true;
+  $("#sheet").innerHTML = `<div class="grab"></div>` + html;
+  $("#overlay").classList.add("on");
+}
+function hideSheetUI(){
+  sheetState = null;
+  $("#overlay").classList.remove("on");
+  $("#sheet").innerHTML = "";
+}
+function closeSheet(){
+  const had = sheetState;
+  hideSheetUI();
+  if (had && history.state && history.state.sheet) { try { history.back(); } catch(e) {} }
+}
+$("#overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeSheet(); });
+function confirmSheet(title, body, okLabel, onOk, danger){
+  openSheet(`<h3>${title}</h3><p style="color:var(--muted);margin:0 0 22px">${body}</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" style="flex:1;padding:14px" onclick="closeSheet()">انصراف</button>
+      <button class="btn ${danger ? "bad" : "primary"}" style="flex:1;padding:14px" id="confirmOk">${okLabel}</button>
+    </div>`);
+  $("#confirmOk").onclick = () => { closeSheet(); onOk(); };
+}
+
+let pickedColor = PALETTE[0];
+function paletteHTML(selected, onclickName){
+  return `<div class="palette">${PALETTE.map(c =>
+    `<button class="swatch ${c === selected ? "sel" : ""}" style="background:linear-gradient(135deg,${c},${c}bb)"
+      onclick="${onclickName}('${c}')" aria-label="رنگ"></button>`).join("")}</div>`;
+}
+function pickCreateColor(c){ pickedColor = c; openCreateWsSheet(true); }
+
+function openCreateWsSheet(keep){
+  const prevName = keep && $("#wsName") ? $("#wsName").value : "";
+  if (!keep) pickedColor = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+  openSheet(`<h3>✨ ساخت فضای کاری</h3>
+    <div class="field"><label>نام فضای کاری</label>
+      <input id="wsName" placeholder="مثلاً: تیم فروش" maxlength="50" value="${esc(prevName)}"></div>
+    <div class="field"><label>رنگ فضای کاری</label>${paletteHTML(pickedColor, "pickCreateColor")}</div>
+    <button class="btn primary block" id="wsCreate">ساخت فضای کاری</button>
+    <p class="hint" style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:12px">شما ادمین این فضا می‌شوید و یک کد دعوت برای همکاران می‌گیرید؛ کد دعوت را فقط ادمین‌ها می‌بینند.</p>`);
+  $("#wsCreate").onclick = () => {
+    const name = $("#wsName").value.trim();
+    if (!name) { toast("نام فضای کاری را وارد کنید"); return; }
+    const ws = {
+      id: uid("WS", 8), name, color: pickedColor, avatar: null,
+      isAdmin: true, isOwner: true, adminId: "me", adminName: me().name, inviteCode: null, myKey: "me",
+      createdAt: now(), updatedAt: now(), deletedAt: null,
+      members: [{ id: "me", name: me().name, avatar: validAvatar(me().avatar), role: "admin", isMe: true, joinedAt: now() }],
+      tasks: [], deletedTaskIds: []
+    };
+    state.workspaces.unshift(ws); notifSessionBaseline.add(ws.id);
+    save(); closeSheet(); go("workspace", ws.id);
+    toast("فضای کاری ساخته شد 🎉 کد دعوت بعد از همگام‌سازی در همین صفحه می‌آید");
+    enqueueOp({ type: "create_workspace", workspace_id: ws.id, name, color: pickedColor });
+  };
+  setTimeout(() => { const i = $("#wsName"); if (i && !keep) i.focus(); }, 300);
+}
+
+function openJoinSheet(){
+  openSheet(`<h3>🔗 پیوستن به فضای کاری</h3>
+    <div class="field"><label>کد دعوت</label>
+      <input id="joinId" class="ltr" placeholder="INV-XXXXXXXX" maxlength="20" autocapitalize="characters">
+      <div class="hint">کد دعوتی را که ادمین فضای کاری به شما داده وارد کنید؛ هیچ تنظیم دیگری لازم نیست.</div>
+    </div>
+    <button class="btn primary block" id="joinBtn">پیوستن</button>`);
+  $("#joinBtn").onclick = async () => {
+    const code = $("#joinId").value.trim().toUpperCase();
+    if (!code) { toast("کد دعوت را وارد کنید"); return; }
+    if (!hasSync()) { toast("اتصال برقرار نیست؛ اینترنت را بررسی کنید"); return; }
+    const btn = $("#joinBtn"); btn.disabled = true; btn.textContent = "در حال پیوستن…";
+    const res = await enqueueOp({ type: "join_workspace", invite_code: code }, { quiet: true });
+    if (res && res.workspace_id) {
+      notifSessionBaseline.add(res.workspace_id);
+      closeSheet(); go("workspace", res.workspace_id);
+      const ws = getWs(res.workspace_id);
+      toast(ws ? "به فضای کاری «" + ws.name + "» پیوستید 🎉" : "به فضای کاری پیوستید 🎉");
+      return;
+    }
+    btn.disabled = false; btn.textContent = "پیوستن";
+    if (res && res.error === "ts_not_found") toast("کد دعوت معتبر نیست ❌ کد را دوباره بررسی کنید");
+    else if (res && res.queued) { closeSheet(); toast("اینترنت قطع است؛ پیوستن بعد از اتصال انجام می‌شود ⏳"); }
+    else if (!authLocked) toast("اتصال برقرار نشد ❌ اینترنت را بررسی کنید");
+  };
+  setTimeout(() => { const i = $("#joinId"); if (i) i.focus(); }, 300);
+}
+
+function openTaskSheet(wsId, taskId){
+  const ws = getWs(wsId); if (!ws) return;
+  const t = taskId ? ws.tasks.find(x => x.id === taskId) : null;
+  if (t && !canEditTask(ws, t)) { toast("فقط سازنده تسک یا ادمین می‌تواند آن را ویرایش کند"); return; }
+  openSheet(`<h3>${t ? "✏️ ویرایش تسک" : "➕ تسک جدید"}</h3>
+    <div class="field"><label>عنوان تسک</label>
+      <input id="taskTitle" placeholder="مثلاً: آماده‌کردن گزارش هفتگی" maxlength="120" value="${t ? esc(t.title) : ""}"></div>
+    <div class="field"><label>توضیحات (اختیاری)</label>
+      <textarea id="taskDesc" rows="4" placeholder="جزئیات تسک را اینجا بنویسید…" maxlength="2000">${t ? esc(t.desc || "") : ""}</textarea></div>
+    <button class="btn primary block" id="taskSave">${t ? "ذخیره تغییرات" : "ساخت تسک ⏱️"}</button>
+    ${t ? "" : `<p class="hint" style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:12px">${isAdmin(ws) ? "تسک شما به‌عنوان ادمین مستقیم منتشر می‌شود و تایمرش از همین لحظه شروع می‌شود." : "تسک اول در «انتظار تایید» می‌ماند و بعد از تایید ادمین وارد لیست می‌شود؛ تایمرش از همین لحظه شروع می‌شود."}</p>`}`);
+  if (!t) setTimeout(() => { const el = $("#taskTitle"); if (el) el.focus(); }, 250);
+  $("#taskSave").onclick = () => {
+    const title = $("#taskTitle").value.trim();
+    const desc = $("#taskDesc").value.trim();
+    if (!title) { toast("عنوان تسک را وارد کنید"); return; }
+    if (t) {
+      t.title = title; t.desc = desc; t.updatedAt = now();
+      enqueueOp({ type: "edit_task", task_id: t.id, title, description: desc });
+      toast("تسک ویرایش شد ✅");
+    } else {
+      const task = {
+        id: rid(), title, desc,
+        creatorId: myKey(ws), creatorName: me().name,
+        createdAt: now(), updatedAt: now(),
+        status: isAdmin(ws) ? "active" : "pending", completedAt: null, completedBy: null, completedByName: null
+      };
+      ws.tasks.unshift(task);
+      enqueueOp({ type: "create_task", workspace_id: ws.id, task_id: task.id, title, description: desc });
+      toast(isAdmin(ws) ? "تسک منتشر شد و تایمر شروع شد ⏱️" : "تسک ساخته شد و در انتظار تایید ادمین است ⏳");
+    }
+    touch(ws); closeSheet(); render();
+  };
+  setTimeout(() => { const i = $("#taskTitle"); if (i) i.focus(); }, 300);
+}
+
+function setTaskStatus(wsId, taskId, status){
+  const ws = getWs(wsId); if (!ws) return;
+  if (!isAdmin(ws)) { toast("فقط ادمین می‌تواند تسک را تایید یا رد کند"); return; }
+  const t = ws.tasks.find(x => x.id === taskId); if (!t) return;
+  const from = normalizeStatus(t.status);
+  const allowed = { pending: ["active", "rejected"], active: ["done", "rejected"], done: ["active"], rejected: ["active"] };
+  if (!(allowed[from] || []).includes(status)) { toast("این تغییر وضعیت مجاز نیست"); return; }
+  t.status = status;
+  t.updatedAt = now();
+  if (status === "active") { t.completedAt = null; t.completedBy = null; t.completedByName = null; }
+  else { t.completedAt = now(); t.completedBy = myKey(ws); t.completedByName = me().name; }
+  if (status === "done" || status === "rejected") finishedOpen = true;
+  enqueueOp({ type: "set_task_status", task_id: taskId, status });
+  touch(ws); render();
+  toast(from === "pending" && status === "active" ? "تسک تایید و منتشر شد ✅" :
+        status === "active" ? "تسک به فعال برگشت ↩️" :
+        status === "done" ? "تسک انجام شد ✅" : "تسک رد شد ✕");
+}
+function confirmDeleteTask(wsId, taskId){
+  const ws = getWs(wsId); if (!ws || !isAdmin(ws)) { toast("فقط ادمین می‌تواند تسک را حذف کند"); return; }
+  const t = ws.tasks.find(x => x.id === taskId); if (!t) return;
+  confirmSheet("🗑️ حذف تسک", `تسک «${esc(t.title)}» برای همیشه حذف شود؟`, "حذف کن", () => {
+    ws.tasks = ws.tasks.filter(x => x.id !== taskId);
+    ws.deletedTaskIds = [...new Set([...(ws.deletedTaskIds || []), taskId])];
+    enqueueOp({ type: "delete_task", task_id: taskId });
+    touch(ws); render(); toast("تسک حذف شد");
+  }, true);
+}
+
+function openWsSettings(wsId){
+  const ws = getWs(wsId); if (!ws) return;
+  const admin = isAdmin(ws);
+  const members = ws.members.map(m => {
+    const owner = m.id === ws.adminId;
+    const tappable = admin && !m.isMe && !owner;
+    const tag = tappable ? "button" : "div";
+    return `<${tag} class="member-row"${tappable ? ` onclick="openMemberOptions('${ws.id}','${m.id}')"` : ""}>
+      ${avatarHTML(m.name, m.avatar, colorFor(m.id))}
+      <span style="flex:1;min-width:0"><b>${esc(m.name)}</b>${m.isMe ? " (شما)" : ""}</span>
+      ${owner ? `<span class="pill admin">ادمین 👑</span>`
+        : m.role === "admin" ? `<span class="pill admin">ادمین</span>` : `<span class="pill">عضو</span>`}
+      ${tappable ? `<span style="color:var(--muted);font-size:18px">‹</span>` : ""}
+    </${tag}>`;
+  }).join("");
+  openSheet(`<h3>⚙️ تنظیمات فضای کاری</h3>
+    <div class="field"><label>عکس فضای کاری ${admin ? "" : "(فقط ادمین می‌تواند تغییر دهد)"}</label>
+      <div style="display:flex;align-items:center;gap:12px">
+        ${avatarHTML(ws.name, ws.avatar, ws.color, "width:64px;height:64px;font-size:26px;border-radius:20px")}
+        ${admin ? `<button class="btn ghost" onclick="document.getElementById('wsPhoto').click()">📷 ${validAvatar(ws.avatar) ? "تغییر عکس" : "انتخاب عکس"}</button>
+        ${validAvatar(ws.avatar) ? `<button class="btn bad" onclick="removeWsPhoto('${ws.id}')">حذف عکس</button>` : ""}
+        <input type="file" id="wsPhoto" accept="image/*" class="hidden" onchange="onWsPhoto(this,'${ws.id}')">` : ""}
+      </div></div>
+    <div class="field"><label>نام فضای کاری ${admin ? "" : "(فقط ادمین می‌تواند تغییر دهد)"}</label>
+      <div style="display:flex;gap:9px">
+        <input id="wsRename" maxlength="50" value="${esc(ws.name)}" ${admin ? "" : "disabled"} style="flex:1">
+        ${admin ? `<button class="btn primary" id="wsRenameBtn">ذخیره</button>` : ""}
+      </div></div>
+    <div class="field"><label>رنگ فضای کاری ${admin ? "" : "(فقط ادمین)"}</label>
+      ${admin ? paletteHTML(ws.color, "pickWsColor") : `<div class="palette"><span class="swatch sel" style="background:${ws.color}"></span></div>`}
+    </div>
+    ${admin ? `<div class="field"><label>کد دعوت (فقط ادمین‌ها می‌بینند)</label>
+      ${ws.inviteCode ? `<div style="display:flex;gap:9px">
+        <input class="ltr" readonly value="${ws.inviteCode}" style="flex:1;font-weight:800;letter-spacing:.6px">
+        <button class="btn ghost" onclick="copyText('${ws.inviteCode}','کد دعوت کپی شد ✅')">کپی</button>
+        <button class="btn ghost" onclick="shareWs('${ws.id}')">اشتراک 📤</button>
+      </div>
+      <button class="btn ghost" style="margin-top:9px;padding:7px 14px;font-size:13px" onclick="regenInvite('${ws.id}')">🔄 ساخت کد دعوت جدید</button>
+      <div class="hint">با ساخت کد جدید، کد قبلی از کار می‌افتد.</div>`
+      : `<div class="hint">کد دعوت بعد از همگام‌سازی اینجا نمایش داده می‌شود.</div>`}
+    </div>` : ""}
+    <div class="field"><label>اعضا (${fa(ws.members.length)} نفر)</label>${members}${admin ? `<div class="hint">برای ادمین‌کردن، تنزل به عضو یا اخراج، روی هر عضو بزنید.</div>` : ""}</div>
+    ${isOwner(ws)
+      ? `<button class="btn bad block" onclick="confirmDeleteWs('${ws.id}')">🗑️ حذف فضای کاری</button>`
+      : `<button class="btn bad block" onclick="confirmLeaveWs('${ws.id}')">🚪 ترک فضای کاری</button>`}`);
+  if (admin) $("#wsRenameBtn").onclick = () => {
+    const name = $("#wsRename").value.trim();
+    if (!name) { toast("نام نمی‌تواند خالی باشد"); return; }
+    ws.name = name;
+    enqueueOp({ type: "update_workspace", workspace_id: ws.id, name });
+    touch(ws); closeSheet(); render(); toast("نام فضای کاری تغییر کرد ✅");
+  };
+}
+async function regenInvite(wsId){
+  const ws = getWs(wsId); if (!ws || !isAdmin(ws)) return;
+  toast("در حال ساخت کد دعوت جدید…");
+  const res = await enqueueOp({ type: "regen_invite", workspace_id: wsId });
+  if (res && res.ok) { toast("کد دعوت جدید ساخته شد ✅"); if (sheetState) openWsSettings(wsId); render(); }
+  else if (res && res.queued) toast("اینترنت قطع است؛ کد جدید بعد از اتصال ساخته می‌شود ⏳");
+}
+function openMemberOptions(wsId, memberKey){
+  const ws = getWs(wsId); if (!ws || !isAdmin(ws)) return;
+  const m = ws.members.find(x => x.id === memberKey);
+  if (!m || m.isMe || m.id === ws.adminId) return;   /* owner/self: no options */
+  const isAdm = m.role === "admin";
+  openSheet(`<h3>${esc(m.name)}</h3>
+    <p style="color:var(--muted);margin:0 0 18px">نقش فعلی: ${isAdm ? "ادمین" : "عضو"}</p>
+    ${isAdm
+      ? `<button class="btn ghost block" onclick="confirmMemberAction('${ws.id}','${m.id}','demote')">⬇️ تنزل به عضو</button>`
+      : `<button class="btn primary block" onclick="confirmMemberAction('${ws.id}','${m.id}','promote')">👑 ادمین‌کردن</button>`}
+    <button class="btn bad block" style="margin-top:10px" onclick="confirmMemberAction('${ws.id}','${m.id}','kick')">🚪 اخراج از فضای کاری</button>
+    <button class="btn ghost block" style="margin-top:10px" onclick="openWsSettings('${ws.id}')">بازگشت</button>`);
+}
+function confirmMemberAction(wsId, memberKey, action){
+  const ws = getWs(wsId); if (!ws || !isAdmin(ws)) return;
+  const m = ws.members.find(x => x.id === memberKey);
+  if (!m || m.isMe || m.id === ws.adminId) return;
+  const texts = {
+    promote: ["👑 ادمین‌کردن", `«${esc(m.name)}» ادمین این فضای کاری شود؟ ادمین می‌تواند تسک‌ها را تایید/رد/حذف کند، کد دعوت را ببیند و اعضا را مدیریت کند.`, "ادمین کن"],
+    demote: ["⬇️ تنزل به عضو", `«${esc(m.name)}» از ادمینی به عضو عادی تنزل پیدا کند؟`, "تنزل بده"],
+    kick: ["🚪 اخراج عضو", `«${esc(m.name)}» از فضای کاری «${esc(ws.name)}» اخراج شود؟ تسک‌هایش می‌ماند و با کد دعوت می‌تواند دوباره بپیوندد.`, "اخراج کن"]
+  }[action];
+  if (!texts) return;
+  confirmSheet(texts[0], texts[1], texts[2], async () => {
+    const op = action === "kick"
+      ? { type: "kick_member", workspace_id: wsId, member_key: memberKey }
+      : { type: "set_member_role", workspace_id: wsId, member_key: memberKey,
+          role: action === "promote" ? "admin" : "member" };
+    if (action === "kick") ws.members = ws.members.filter(x => x.id !== memberKey);
+    else m.role = op.role;
+    touch(ws); render();
+    const res = await enqueueOp(op);
+    if (res && res.ok) toast(action === "kick" ? "«" + m.name + "» اخراج شد ✅"
+      : action === "promote" ? "«" + m.name + "» ادمین شد 👑" : "«" + m.name + "» عضو عادی شد ✅");
+    else if (res && res.queued) toast("اینترنت قطع است؛ بعد از اتصال انجام می‌شود ⏳");
+  }, action === "kick");
+}
+function pickWsColor(c){
+  const ws = getWs(view.wsId); if (!ws) return;
+  if (!isAdmin(ws)) { toast("فقط ادمین می‌تواند رنگ را تغییر دهد"); return; }
+  ws.color = c;
+  enqueueOp({ type: "update_workspace", workspace_id: ws.id, color: c });
+  touch(ws); render(); openWsSettings(ws.id);
+}
+function confirmLeaveWs(wsId){
+  const ws = getWs(wsId); if (!ws) return;
+  if (isOwner(ws)) { toast("مالک فضای کاری نمی‌تواند آن را ترک کند؛ فقط می‌تواند حذفش کند"); return; }
+  confirmSheet("🚪 ترک فضای کاری", `از فضای کاری «${esc(ws.name)}» خارج می‌شوید؟ با کد دعوت می‌توانید دوباره بپیوندید.`, "ترک کن", () => {
+    enqueueOp({ type: "leave_workspace", workspace_id: wsId });
+    state.workspaces = state.workspaces.filter(w => w.id !== wsId);
+    save(); go("home"); toast("فضای کاری را ترک کردید");
+  }, true);
+}
+function confirmDeleteWs(wsId){
+  const ws = getWs(wsId); if (!ws || !isOwner(ws)) { toast("فقط مالک فضای کاری می‌تواند آن را حذف کند"); return; }
+  confirmSheet("🗑️ حذف فضای کاری", `فضای کاری «${esc(ws.name)}» و همه تسک‌هایش برای همه اعضا حذف می‌شود. مطمئن هستید؟`, "حذف کن", () => {
+    enqueueOp({ type: "delete_workspace", workspace_id: wsId });
+    state.workspaces = state.workspaces.filter(w => w.id !== wsId);
+    save(); go("home"); toast("فضای کاری حذف شد");
+  }, true);
+}
+function openEditName(){
+  openSheet(`<h3>✏️ تغییر اسم</h3>
+    <div class="field"><label>اسم شما</label><input id="editName" maxlength="40" value="${esc(me().name)}"></div>
+    <button class="btn primary block" id="editNameBtn">ذخیره</button>`);
+  $("#editNameBtn").onclick = () => {
+    const name = $("#editName").value.trim();
+    if (!name) { toast("اسم نمی‌تواند خالی باشد"); return; }
+    me().name = name;
+    for (const ws of state.workspaces) {
+      const m = ws.members.find(x => x.isMe);
+      if (m) m.name = name;
+      if (isOwner(ws)) ws.adminName = name;
+      ws.updatedAt = now();
+    }
+    enqueueOp({ type: "update_profile", name });
+    save(); closeSheet(); render(); toast("اسم تغییر کرد ✅");
+  };
+  $("#editName").addEventListener("keydown", e => { if (e.key === "Enter") $("#editNameBtn").click(); });
+  setTimeout(() => { const i = $("#editName"); if (i) { i.focus(); i.select(); } }, 300);
+}
+
+/* ---------- profile photo / workspace photo ---------- */
+function stampMyAvatarEverywhere(){
+  for (const ws of state.workspaces) {
+    const m = ws.members.find(x => x.isMe);
+    if (m) { m.avatar = validAvatar(me().avatar); ws.updatedAt = now(); }
+  }
+}
+function onProfilePhoto(input){
+  const file = input.files && input.files[0]; input.value = "";
+  processPhoto(file, dataUrl => {
+    me().avatar = dataUrl;
+    stampMyAvatarEverywhere();
+    enqueueOp({ type: "update_profile", avatar: validAvatar(dataUrl) });
+    save(); render();
+    toast("عکس پروفایل ذخیره شد ✅");
+  });
+}
+function removeProfilePhoto(){
+  me().avatar = null;
+  stampMyAvatarEverywhere();
+  enqueueOp({ type: "update_profile", avatar: null });
+  save(); render();
+  toast("عکس پروفایل حذف شد");
+}
+function onWsPhoto(input, wsId){
+  const ws = getWs(wsId); if (!ws || !isAdmin(ws)) { toast("فقط ادمین می‌تواند عکس فضای کاری را تغییر دهد"); return; }
+  const file = input.files && input.files[0]; input.value = "";
+  processPhoto(file, dataUrl => {
+    ws.avatar = dataUrl;
+    enqueueOp({ type: "update_workspace", workspace_id: ws.id, avatar: validAvatar(dataUrl) });
+    touch(ws); render(); openWsSettings(wsId);
+    toast("عکس فضای کاری ذخیره شد ✅");
+  });
+}
+function removeWsPhoto(wsId){
+  const ws = getWs(wsId); if (!ws || !isAdmin(ws)) return;
+  ws.avatar = null;
+  enqueueOp({ type: "update_workspace", workspace_id: ws.id, avatar: null });
+  touch(ws); render(); openWsSettings(wsId);
+  toast("عکس فضای کاری حذف شد");
+}
+
+/* ---------- account recovery: personal ID only (v2.2) ---------- */
+function openRecoverySheet(){
+  openSheet(`<h3>🔑 بازیابی حساب</h3>
+    <p style="color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.9">
+      شناسه شخصی حسابتان را وارد کنید تا پروفایل و فضاهای کاری‌تان برگردد.
+      شناسه را در «پروفایل و تنظیمات» گوشی قبلی می‌توانید ببینید.</p>
+    <div class="field"><label>شناسه شخصی</label>
+      <input id="recoverId" class="ltr" placeholder="TS-AB12CD" maxlength="20" autocapitalize="characters"
+        value="${me() ? esc(me().id) : ""}">
+      <div class="hint">⚠️ هرکس این شناسه را داشته باشد می‌تواند حساب را بازیابی کند؛ آن را به کسی ندهید و فقط روی گوشی خودتان وارد کنید.</div>
+    </div>
+    <button class="btn primary block" id="recoverBtn">بازیابی حساب</button>`);
+  $("#recoverBtn").onclick = () => recoverAccount($("#recoverId").value, $("#recoverBtn"));
+  setTimeout(() => { const i = $("#recoverId"); if (i) i.focus(); }, 300);
+}
+async function recoverAccount(rawId, btn, confirmed){
+  const id = String(rawId || "").trim().toUpperCase();
+  if (!/^TS-[A-Z0-9]{4,12}$/.test(id)) { toast("شناسه معتبر نیست؛ شکل درست آن مثل TS-AB12CD است ❌"); return; }
+  if (!sbConfigured()) { toast("اتصال برقرار نیست؛ اینترنت را بررسی کنید ❌"); return; }
+  const switching = me() && me().id !== id;
+  if (switching && !confirmed) {
+    confirmSheet("🔑 تغییر حساب",
+      "با بازیابی این حساب، از حساب فعلی خارج و وارد حساب دیگری می‌شوید. ادامه می‌دهید؟",
+      "بله، بازیابی کن", () => recoverAccount(id, null, true));
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = "در حال بازیابی…"; }
+  const newToken = genToken();
+  let res;
+  try {
+    res = await rpc("ts_recover_by_id", { p_user_id: id, p_new_token: newToken });
+  } catch(e) {
+    if (btn) { btn.disabled = false; btn.textContent = "بازیابی حساب"; }
+    if (e.code === "ts_locked") toast("به‌خاطر چند تلاش ناموفق، دسترسی موقتاً قفل است؛ حدود ۱۵ دقیقه دیگر تلاش کنید ⏳");
+    else if (e.code === "ts_auth_failed") toast("حسابی با این شناسه پیدا نشد ❌");
+    else if (e.status === 404) toast("بازیابی با شناسه نیازمند اجرای فاز C در سرور است ❌");
+    else toast("اتصال برقرار نشد ❌ اینترنت را بررسی کنید و دوباره تلاش کنید");
+    return;
+  }
+  disconnectRealtime();
+  if (switching || !me()) { state.workspaces = []; state.opQueue = []; notifSessionBaseline.clear(); }
+  const profile = (res && res.profile) || {};
+  const oldProfile = me();
+  state.profile = {
+    id,
+    name: profile.name || (!switching && oldProfile ? oldProfile.name : "کاربر"),
+    avatar: validAvatar(profile.avatar) || (!switching && oldProfile ? validAvatar(oldProfile.avatar) : null),
+    createdAt: !switching && oldProfile ? (oldProfile.createdAt || now()) : now()
+  };
+  state.token = newToken;
+  state.pendingClaim = false;
+  authLocked = false; lockedReason = ""; authChecked = true;
+  save(); closeSheet(); go("home"); startPolling();
+  pushNotifConfig(); connectRealtime();
+  await syncAll();
+  toast("حساب «" + state.profile.name + "» بازیابی شد ✅");
+  maybeAskNotifications();
+}
+
+/* ---------- init ---------- */
+async function initAuth(){
+  if (state.demo || !me() || authLocked) return;
+  const ok = await ensureClaim();
+  if (ok) await syncAll();
+  maybeAskNotifications();
+}
+(function init(){
+  // ?demo=1 seeds sample data (for preview/testing only; never syncs)
+  if (new URLSearchParams(location.search).get("demo") === "1" && !me()) {
+    const t = now();
+    state.demo = true;
+    state.profile = { id: "TS-DEMO01", name: "شادو", createdAt: t };
+    state.workspaces = [{
+      id: "WS-DEMO1234", name: "تیم دفتر", color: "#6c5ce7", avatar: null,
+      isAdmin: true, isOwner: true, adminId: "mk-demo-me", adminName: "شادو",
+      inviteCode: "INV-DEMO1234", myKey: "mk-demo-me",
+      createdAt: t - 86400000, updatedAt: t, deletedAt: null,
+      members: [{ id: "mk-demo-me", name: "شادو", avatar: null, role: "admin", isMe: true, joinedAt: t - 86400000 },
+                { id: "mk-demo-ali", name: "علی", avatar: null, role: "member", isMe: false, joinedAt: t - 80000000 }],
+      tasks: [
+        { id: "demo1", title: "آماده‌کردن گزارش هفتگی", desc: "گزارش فروش هفته را با نمودار آماده کن و برای مدیر بفرست.",
+          creatorId: "mk-demo-ali", creatorName: "علی", createdAt: t - 26*60000, updatedAt: t - 26*60000,
+          status: "active", completedAt: null, completedBy: null, completedByName: null },
+        { id: "demo2", title: "بررسی موجودی انبار", desc: "",
+          creatorId: "mk-demo-me", creatorName: "شادو", createdAt: t - 42*1000, updatedAt: t - 42*1000,
+          status: "active", completedAt: null, completedBy: null, completedByName: null },
+        { id: "demo0", title: "پیشنهاد جلسه هماهنگی", desc: "در انتظار تایید ادمین است.",
+          creatorId: "mk-demo-ali", creatorName: "علی", createdAt: t - 5*60000, updatedAt: t - 5*60000,
+          status: "pending", completedAt: null, completedBy: null, completedByName: null },
+        { id: "demo3", title: "تماس با مشتری جدید", desc: "انجام شد، قرار جلسه هفته آینده گذاشته شد.",
+          creatorId: "mk-demo-ali", creatorName: "علی", createdAt: t - 3*3600000, updatedAt: t - 2*3600000,
+          status: "done", completedAt: t - 2*3600000, completedBy: "mk-demo-me", completedByName: "شادو" }
+      ],
+      deletedTaskIds: []
+    }];
+    save();
+  }
+  applyTheme();
+  try { history.replaceState({ name: "home", wsId: null }, ""); } catch(e) {}
+  render();
+  startPolling();
+  pushNotifConfig();
+  initAuth();
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
