@@ -263,19 +263,24 @@ button.member-row:active{background:var(--surface2);border-radius:12px}
 .sync-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
 .sync-dot.ok{background:#22c55e} .sync-dot.err{background:#9ca3af}
 .hidden{display:none!important}
+.install-banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;background:var(--surface-solid);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:640px;margin:0 auto}
+.install-banner.on{display:flex}
+.install-banner .grow{flex:1}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="fab-root"></div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="install-banner" id="installBanner"><span style="font-size:22px">📲</span><span class="grow"><b>نصب Task Share</b><div class="sub">برنامه را روی دستگاه نصب کنید تا مثل یک اپ واقعی باز شود.</div></span><button class="btn primary" onclick="installPwa()">نصب برنامه</button><button class="btn" onclick="dismissInstallBanner()">بعداً</button></div>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
-/* ================= Task Share v2.3.2 ================= */
+/* ================= Task Share v2.3.3 ================= */
 const LS_KEY = "taskshare_v1";
-const APP_VERSION = "2.3.2";
-const APP_VERSION_CODE = 9;
+const APP_VERSION = "2.3.3";
+const APP_VERSION_CODE = 12;
 const DEFAULT_SUPABASE_URL = "https://ebpbbsvqfkkotemuaxyi.supabase.co";
 const DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVicGJic3ZxZmtrb3RlbXVheHlpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4OTksImV4cCI6MjExMzI1OTg5OX0.JyQZQgW-ALRIFrmn1ukqKgv5qCoU9Yc-EF5juM-4Njw";
 const PALETTE = ["#6c5ce7","#0984e3","#00b894","#e17055","#d63031","#e84393","#f39c12","#00cec9","#2d6a4f","#636e72"];
@@ -1286,8 +1291,10 @@ function viewSettings(){
         <button class="btn primary block" style="margin-top:10px" onclick="checkWebUpdate()">بررسی به‌روزرسانی</button>
       </div>
       <div class="card" style="margin-bottom:16px">
-        ${deferredInstall ? `<button class="set-row" onclick="installPwa()"><span class="ic">📲</span><span class="grow">نصب Task Share روی دستگاه</span><span>‹</span></button>` : ""}
-        <div class="set-row"><span class="ic">🍎</span><span class="grow">نصب روی آیفون<div class="sub">در Safari دکمه Share ← «Add to Home Screen» را بزنید (نسخه وب باید روی HTTPS باشد).</div></span></div>
+        ${isStandaloneApp() ? `<div class="set-row"><span class="ic">✅</span><span class="grow">برنامه نصب شده است<div class="sub">Task Share به‌صورت اپ روی این دستگاه اجرا می‌شود.</div></span></div>`
+          : deferredInstall ? `<button class="set-row" onclick="installPwa()"><span class="ic">📲</span><span class="grow">نصب برنامه روی دستگاه</span><span>‹</span></button>`
+          : isIosDevice() ? `<div class="set-row"><span class="ic">🍎</span><span class="grow">نصب روی آیفون<div class="sub">در Safari دکمه Share ← «Add to Home Screen» را بزنید.</div></span></div>`
+          : `<div class="set-row"><span class="ic">📲</span><span class="grow">نصب برنامه روی دستگاه<div class="sub">لینک را در Chrome باز کنید، بعد از منوی ⋮ گزینه «نصب برنامه» یا «افزودن به صفحه اصلی» را بزنید. داخل مرورگر داخلی تلگرام/اینستاگرام نصب انجام نمی‌شود.</div></span></div>`}
       </div>
     </div>
   </div>`;
@@ -1429,13 +1436,39 @@ function importBackup(input){
   reader.readAsText(file);
   input.value = "";
 }
+function isStandaloneApp(){
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+function isIosDevice(){
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function refreshInstallBanner(){
+  const b = document.getElementById("installBanner");
+  if (!b) return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem("ts_install_dismissed") === "1"; } catch(e) {}
+  b.classList.toggle("on", !!deferredInstall && !isStandaloneApp() && !dismissed);
+}
+function dismissInstallBanner(){
+  try { localStorage.setItem("ts_install_dismissed", "1"); } catch(e) {}
+  refreshInstallBanner();
+}
 async function installPwa(){
-  if (!deferredInstall) return;
+  if (!deferredInstall) { toast("نصب از این مرورگر ممکن نیست؛ لینک را در Chrome باز کنید"); return; }
   deferredInstall.prompt();
   try { await deferredInstall.userChoice; } catch(e) {}
-  deferredInstall = null; render();
+  deferredInstall = null; refreshInstallBanner(); render();
 }
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (view.name === "settings") render(); });
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); deferredInstall = e;
+  refreshInstallBanner();
+  if (view.name === "settings") render();
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstall = null; refreshInstallBanner();
+  toast("Task Share نصب شد ✅");
+  if (view.name === "settings") render();
+});
 
 /* ---------- sheets ---------- */
 function openSheet(html){
@@ -1880,7 +1913,7 @@ async function initAuth(){
   pushNotifConfig();
   initAuth();
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js").then(reg => { try { reg.update(); } catch(e) {} }).catch(() => {});
   }
 })();
 </script>
