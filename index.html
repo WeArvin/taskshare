@@ -180,16 +180,19 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 .btn.bad{background:rgba(231,76,60,.13);color:var(--bad)}
 .btn.ghost{background:var(--surface2);color:var(--text)}
 .btn.block{width:100%;padding:15px;font-size:16px;border-radius:17px}
-.desc-btn{width:100%;height:32px;padding:0 9px;margin-top:7px;border:0;border-radius:9px;background:var(--surface2);color:var(--muted);font:inherit;font-size:12px;font-weight:700;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
-.desc-btn.has{background:rgba(0,184,148,.16);color:var(--ok,#00b894)}
-.desc-btn .chev{transition:transform .25s;display:inline-block}
-.desc-btn.open .chev{transform:rotate(180deg)}
-.desc-body{
-  max-height:0;overflow:hidden;transition:max-height .32s ease,margin .32s ease;
-  font-size:12.5px;color:var(--text);white-space:pre-wrap;word-break:break-word;
-}
-.desc-body.open{max-height:600px;margin-top:7px}
-.desc-body .none{color:var(--muted)}
+.task.pinned{border-color:var(--accent);background:linear-gradient(rgba(108,92,231,.09),rgba(108,92,231,.09)),var(--surface);box-shadow:0 6px 20px rgba(108,92,231,.22)}
+.task.pin-slot .task-main{padding-left:94px}
+.pin-btn{position:absolute;left:54px;top:11px;width:34px;height:34px;z-index:2;border-radius:50%;display:grid;place-items:center;font-size:16px;line-height:1;background:var(--surface2);border:1px solid var(--border);filter:grayscale(1);opacity:.55;transition:transform .15s,opacity .15s,filter .15s}
+button.pin-btn:active{transform:scale(.9)}
+.pin-btn.on{background:rgba(108,92,231,.18);border-color:var(--accent);filter:none;opacity:1;box-shadow:0 4px 14px rgba(108,92,231,.35)}
+.pin-btn.static{cursor:default}
+.price-bar{width:100%;margin-top:7px;min-height:36px;border-radius:10px;padding:7px 10px;
+  background:var(--surface2);color:var(--muted);font-size:12px;font-weight:800;line-height:1.5;
+  display:flex;align-items:center;justify-content:center;text-align:center}
+button.price-bar:active{transform:scale(.98)}
+.price-bar.set{background:rgba(0,184,148,.15);color:var(--ok)}
+.price-words{text-align:center;font-size:15px;font-weight:900;color:var(--ok);min-height:24px;margin:2px 0 14px}
+.price-words.empty{color:var(--muted);font-weight:700;font-size:13px}
 
 /* collapsible finished */
 .collapse-head{
@@ -277,10 +280,10 @@ button.member-row:active{background:var(--surface2);border-radius:12px}
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
-/* ================= Task Share v2.3.3 ================= */
+/* ================= Task Share v2.4.0 ================= */
 const LS_KEY = "taskshare_v1";
-const APP_VERSION = "2.3.3";
-const APP_VERSION_CODE = 12;
+const APP_VERSION = "2.4.0";
+const APP_VERSION_CODE = 13;
 const DEFAULT_SUPABASE_URL = "https://ebpbbsvqfkkotemuaxyi.supabase.co";
 const DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVicGJic3ZxZmtrb3RlbXVheHlpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4OTksImV4cCI6MjExMzI1OTg5OX0.JyQZQgW-ALRIFrmn1ukqKgv5qCoU9Yc-EF5juM-4Njw";
 const PALETTE = ["#6c5ce7","#0984e3","#00b894","#e17055","#d63031","#e84393","#f39c12","#00cec9","#2d6a4f","#636e72"];
@@ -321,11 +324,12 @@ function normalizeState(s){
   delete out.recoveryCode; delete out.recoveryPending;   /* v2.2: ID-only recovery */
   if (!Array.isArray(out.opQueue)) out.opQueue = [];
   out.opQueue = out.opQueue.filter(o => o && typeof o.type === "string" && o.type !== "admin_reset_member");
+  for (const o of out.opQueue) if (o.type === "create_task" || o.type === "edit_task") o.description = "";
   for (const ws of out.workspaces) {
     if (!Array.isArray(ws.tasks)) ws.tasks = [];
     if (!Array.isArray(ws.members)) ws.members = [];
     if (!Array.isArray(ws.deletedTaskIds)) ws.deletedTaskIds = [];
-    for (const t of ws.tasks) t.status = normalizeStatus(t.status);
+    for (const t of ws.tasks) { t.status = normalizeStatus(t.status); t.pinned = !!t.pinned; t.price = (typeof t.price === "number" && t.price > 0) ? t.price : null; delete t.desc; }
   }
   return out;
 }
@@ -360,6 +364,38 @@ function isOwner(ws){
 }
 function isMember(ws){ return !!(ws && me() && (ws.myKey || ws.members.some(m => m.isMe || m.id === me().id))); }
 function canEditTask(ws, t){ return isAdmin(ws) || t.creatorId === myKey(ws); }
+function canPinTask(ws, t){ return canEditTask(ws, t); }   /* admin or creator; server enforces too */
+function canPriceTask(ws, t){ return canEditTask(ws, t); } /* admin or creator; server enforces too */
+/* purchase price (تومان): grouping + Persian words */
+function formatPrice(n){ return String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+const FA_ONES=["","یک","دو","سه","چهار","پنج","شش","هفت","هشت","نه","ده","یازده","دوازده","سیزده","چهارده","پانزده","شانزده","هفده","هجده","نوزده"];
+const FA_TENS=["","","بیست","سی","چهل","پنجاه","شصت","هفتاد","هشتاد","نود"];
+const FA_HUNDREDS=["","یکصد","دویست","سیصد","چهارصد","پانصد","ششصد","هفتصد","هشتصد","نهصد"];
+const FA_SCALES=["","هزار","میلیون","میلیارد","تریلیون"];
+function faUnder1000(n){
+  const parts=[];
+  if (Math.floor(n/100)>0) parts.push(FA_HUNDREDS[Math.floor(n/100)]);
+  const rest=n%100;
+  if (rest>=1&&rest<=19) parts.push(FA_ONES[rest]);
+  else if (rest>=20){ parts.push(FA_TENS[Math.floor(rest/10)]); if (rest%10>0) parts.push(FA_ONES[rest%10]); }
+  return parts.join(" و ");
+}
+function priceWords(n){
+  n=Math.trunc(n); if (n===0) return "صفر";
+  const groups=[]; let scale=0;
+  while (n>0&&scale<FA_SCALES.length){
+    const g=n%1000;
+    if (g>0) groups.push(faUnder1000(g)+(FA_SCALES[scale]?" "+FA_SCALES[scale]:""));
+    n=Math.floor(n/1000); scale++;
+  }
+  return groups.reverse().join(" و ");
+}
+function priceDigits(raw){
+  return String(raw||"").replace(/[۰-۹]/g,c=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)))
+    .replace(/[٠-٩]/g,c=>String("٠١٢٣٤٥٦٧٨٩".indexOf(c)))
+    .replace(/\D/g,"").slice(0,12).replace(/^0+/,"");
+}
+
 function visiblePendingTasks(ws){
   const pending = (ws.tasks || []).filter(t => normalizeStatus(t.status) === "pending");
   if (isAdmin(ws)) return pending;
@@ -765,10 +801,15 @@ function flushQueue(){
           sentAny = true;
         } catch(e) {
           if (isAuthError(e)) { setLocked(e.code); return; }
-          if (isServerReject(e)) {
+          /* pin op answered with an error by the server (e.g. its SQL not run
+             yet) is a reject, not offline: revert + toast instead of queueing */
+          const pinRejected = (op.type === "set_task_pinned" || op.type === "set_task_price") && !!(e && e.status);
+          if (isServerReject(e) || pinRejected) {
             state.opQueue.shift(); save();
             opResults.set(op, { error: e.code || "conflict" });
             sentAny = true;                       /* pull reverts optimistic state */
+            if (op.type === "set_task_pinned") revertPinnedOp(op);
+            if (op.type === "set_task_price") revertPriceOp(op);
             if (!(opOpts.get(op) || {}).quiet) toast(opErrorText(e));
             continue;
           }
@@ -784,6 +825,23 @@ function flushQueue(){
   const clear = () => { if (flushing === p) flushing = null; };
   p.then(clear, clear);
   return p;
+}
+
+/* Undo an optimistic pin toggle the server rejected (the pull that follows
+   then confirms server state). A newer queued toggle for the same task wins. */
+function revertPriceOp(op){
+  if (state.opQueue.some(o => o.type === "set_task_price" && o.task_id === op.task_id)) return;
+  for (const ws of state.workspaces) {
+    const t = ws.tasks.find(x => x.id === op.task_id);
+    if (t) { t.price = (typeof op.prev_price === "number") ? op.prev_price : null; save(); render(); return; }
+  }
+}
+function revertPinnedOp(op){
+  if (state.opQueue.some(o => o.type === "set_task_pinned" && o.task_id === op.task_id)) return;
+  for (const ws of state.workspaces) {
+    const t = ws.tasks.find(x => x.id === op.task_id);
+    if (t && !!t.pinned === !!op.pinned) { t.pinned = !op.pinned; save(); render(); return; }
+  }
 }
 
 /* ---------- pull: server state replaces local (pending ops preserved) ---------- */
@@ -806,7 +864,8 @@ function mapPullWorkspace(w){
     createdAt: tsOf(w.created_at), updatedAt: tsOf(w.updated_at), deletedAt: null,
     members,
     tasks: (w.tasks || []).map(t => ({
-      id: t.id, title: t.title, desc: t.description || "",
+      id: t.id, title: t.title, pinned: !!t.pinned,
+      price: (typeof t.price === "number" && t.price > 0) ? t.price : null,
       creatorId: t.creator_key, creatorName: t.creator_name,
       status: normalizeStatus(t.status),
       createdAt: tsOf(t.created_at), updatedAt: tsOf(t.updated_at),
@@ -842,7 +901,7 @@ async function pullNow(force){
   const goneWsIds = new Set(q.filter(o => o.type === "leave_workspace" || o.type === "delete_workspace").map(o => o.workspace_id));
   const updateWsIds = new Set(q.filter(o => o.type === "update_workspace").map(o => o.workspace_id));
   const createTaskIds = new Set(q.filter(o => o.type === "create_task").map(o => o.task_id));
-  const editTaskIds = new Set(q.filter(o => o.type === "edit_task" || o.type === "set_task_status").map(o => o.task_id));
+  const editTaskIds = new Set(q.filter(o => o.type === "edit_task" || o.type === "set_task_status" || o.type === "set_task_pinned" || o.type === "set_task_price").map(o => o.task_id));
   const deleteTaskIds = new Set(q.filter(o => o.type === "delete_task").map(o => o.task_id));
   const profilePending = q.some(o => o.type === "update_profile");
   const localById = new Map(state.workspaces.map(w => [w.id, w]));
@@ -1164,12 +1223,18 @@ function taskCard(ws, t){
                            <button class="btn ghost" onclick="openTaskSheet('${ws.id}','${t.id}')">✏️ ویرایش</button>
                            <button class="btn bad" onclick="confirmDeleteTask('${ws.id}','${t.id}')">🗑️ حذف</button>`;
   }
+  const pinned = !!t.pinned;
+  const canPin = canPinTask(ws, t);
+  const pinHTML = canPin
+    ? `<button class="pin-btn ${pinned ? "on" : ""}" onclick="toggleTaskPinned('${ws.id}','${t.id}')" title="${pinned ? "برداشتن سنجاق" : "سنجاق کردن تسک"}" aria-label="${pinned ? "برداشتن سنجاق" : "سنجاق کردن تسک"}" aria-pressed="${pinned}">📌</button>`
+    : pinned ? `<span class="pin-btn on static" title="سنجاق‌شده" aria-label="سنجاق‌شده">📌</span>` : "";
   const creator = ws.members.find(m => m.id === t.creatorId);
   const creatorAva = creator && validAvatar(creator.avatar)
     ? `<img class="creator-ava" src="${validAvatar(creator.avatar)}" alt=""> ` : "👤 ";
   const doneMeta = t.completedAt ? `<span>${t.status === "done" ? "تایید" : "رد"}: ${fmtDate(t.completedAt)}${t.completedByName ? " توسط " + esc(t.completedByName) : ""}</span>` : "";
-  return `<article class="task ${status}" style="--ws-color:${ws.color}">
+  return `<article class="task ${status}${pinned ? " pinned" : ""}${pinHTML ? " pin-slot" : ""}" style="--ws-color:${ws.color}">
     ${timerHTML(t)}
+    ${pinHTML}
     <div class="task-top">
       <div class="task-main">
         <div class="task-title">${esc(t.title)}</div>
@@ -1182,19 +1247,73 @@ function taskCard(ws, t){
       </div>
     </div>
     ${actions ? `<div class="task-actions">${actions}</div>` : ""}
-    <button class="desc-btn ${t.desc ? "has" : ""}" onclick="toggleDesc(this)">📄 ${t.desc ? "حاوی توضیحات" : "فاقد توضیحات"} <span class="chev">▾</span></button>
-    <div class="desc-body">${t.desc ? esc(t.desc) : `<span class="none">توضیحی برای این تسک ثبت نشده است.</span>`}</div>
+    ${priceBarHTML(ws, t)}
   </article>`;
 }
-function toggleDesc(btn){
-  btn.classList.toggle("open");
-  btn.nextElementSibling.classList.toggle("open");
+
+function priceBarHTML(ws, t){
+  const can = canPriceTask(ws, t);
+  const label = t.price
+    ? `🧾 قیمت خرید: ${formatPrice(t.price)} تومان • ${priceWords(t.price)} تومان`
+    : can ? "＋ ثبت قیمت خرید" : "قیمت خرید ثبت نشده";
+  const cls = "price-bar" + (t.price ? " set" : "");
+  return can
+    ? `<button class="${cls}" onclick="openPriceSheet('${ws.id}','${t.id}')">${label}</button>`
+    : `<div class="${cls}">${label}</div>`;
+}
+function openPriceSheet(wsId, taskId){
+  const ws = getWs(wsId); if (!ws) return;
+  const t = ws.tasks.find(x => x.id === taskId); if (!t) return;
+  if (!canPriceTask(ws, t)) { toast("فقط ادمین یا سازنده تسک می‌تواند قیمت را ثبت کند"); return; }
+  openSheet(`<h3>🧾 قیمت خرید</h3>
+    <p style="color:var(--muted);margin:0 0 14px;font-size:13.5px">${esc(t.title)}</p>
+    <div class="field"><label>مبلغ خرید (تومان)</label>
+      <input id="priceInput" class="ltr" inputmode="numeric" placeholder="مثلاً: 300,000"
+        value="${t.price ? formatPrice(t.price) : ""}"></div>
+    <div class="price-words empty" id="priceWords"></div>
+    <button class="btn primary block" id="priceSave">ثبت قیمت 🧾</button>
+    ${t.price ? `<button class="btn bad block" id="priceClear" style="margin-top:10px">حذف قیمت</button>` : ""}`);
+  const input = $("priceInput"), words = $("priceWords");
+  const sync = () => {
+    const d = priceDigits(input.value);
+    input.value = d ? formatPrice(Number(d)) : "";
+    const amount = d ? Number(d) : 0;
+    words.textContent = amount > 0 ? priceWords(amount) + " تومان"
+      : "مبلغ را وارد کنید؛ به حروف اینجا نوشته می‌شود";
+    words.classList.toggle("empty", !(amount > 0));
+  };
+  input.addEventListener("input", sync); sync();
+  const apply = value => {
+    const prev = t.price || null;
+    t.price = value; t.updatedAt = now();
+    enqueueOp({ type: "set_task_price", task_id: t.id, price: value, prev_price: prev });
+    touch(ws); closeSheet(); render();
+    toast(value ? "قیمت خرید ثبت شد 🧾" : "قیمت خرید حذف شد");
+  };
+  $("priceSave").onclick = () => {
+    const d = priceDigits(input.value);
+    if (!d || Number(d) <= 0) { toast("مبلغ خرید را وارد کنید"); return; }
+    apply(Number(d));
+  };
+  if (t.price) $("priceClear").onclick = () => apply(null);
+  setTimeout(() => input.focus(), 300);
+}
+function toggleTaskPinned(wsId, taskId){
+  const ws = getWs(wsId); if (!ws) return;
+  const t = ws.tasks.find(x => x.id === taskId); if (!t) return;
+  if (!canPinTask(ws, t)) { toast("فقط ادمین یا سازنده تسک می‌تواند آن را سنجاق کند"); return; }
+  t.pinned = !t.pinned;
+  t.updatedAt = now();
+  enqueueOp({ type: "set_task_pinned", task_id: t.id, pinned: t.pinned });
+  touch(ws); render();
+  toast(t.pinned ? "تسک سنجاق شد 📌" : "سنجاق تسک برداشته شد");
 }
 let finishedOpen = false;
 function viewWorkspace(ws){
-  const pending = visiblePendingTasks(ws).sort((a,b) => b.createdAt - a.createdAt);
-  const active = ws.tasks.filter(t => normalizeStatus(t.status) === "active").sort((a,b) => b.createdAt - a.createdAt);
-  const finished = ws.tasks.filter(t => ["done","rejected"].includes(normalizeStatus(t.status))).sort((a,b) => (b.completedAt||0) - (a.completedAt||0));
+  const byPinnedThen = cmp => (a,b) => (!!b.pinned - !!a.pinned) || cmp(a,b);
+  const pending = visiblePendingTasks(ws).sort(byPinnedThen((a,b) => b.createdAt - a.createdAt));
+  const active = ws.tasks.filter(t => normalizeStatus(t.status) === "active").sort(byPinnedThen((a,b) => b.createdAt - a.createdAt));
+  const finished = ws.tasks.filter(t => ["done","rejected"].includes(normalizeStatus(t.status))).sort(byPinnedThen((a,b) => (b.completedAt||0) - (a.completedAt||0)));
   const doneN = ws.tasks.filter(t => normalizeStatus(t.status) === "done").length;
   const rejN = ws.tasks.filter(t => normalizeStatus(t.status) === "rejected").length;
   return `<div class="view on">
@@ -1567,28 +1686,25 @@ function openTaskSheet(wsId, taskId){
   openSheet(`<h3>${t ? "✏️ ویرایش تسک" : "➕ تسک جدید"}</h3>
     <div class="field"><label>عنوان تسک</label>
       <input id="taskTitle" placeholder="مثلاً: آماده‌کردن گزارش هفتگی" maxlength="120" value="${t ? esc(t.title) : ""}"></div>
-    <div class="field"><label>توضیحات (اختیاری)</label>
-      <textarea id="taskDesc" rows="4" placeholder="جزئیات تسک را اینجا بنویسید…" maxlength="2000">${t ? esc(t.desc || "") : ""}</textarea></div>
     <button class="btn primary block" id="taskSave">${t ? "ذخیره تغییرات" : "ساخت تسک ⏱️"}</button>
     ${t ? "" : `<p class="hint" style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:12px">${isAdmin(ws) ? "تسک شما به‌عنوان ادمین مستقیم منتشر می‌شود و تایمرش از همین لحظه شروع می‌شود." : "تسک اول در «انتظار تایید» می‌ماند و بعد از تایید ادمین وارد لیست می‌شود؛ تایمرش از همین لحظه شروع می‌شود."}</p>`}`);
   if (!t) setTimeout(() => { const el = $("#taskTitle"); if (el) el.focus(); }, 250);
   $("#taskSave").onclick = () => {
     const title = $("#taskTitle").value.trim();
-    const desc = $("#taskDesc").value.trim();
     if (!title) { toast("عنوان تسک را وارد کنید"); return; }
     if (t) {
-      t.title = title; t.desc = desc; t.updatedAt = now();
-      enqueueOp({ type: "edit_task", task_id: t.id, title, description: desc });
+      t.title = title; t.updatedAt = now();
+      enqueueOp({ type: "edit_task", task_id: t.id, title, description: "" });
       toast("تسک ویرایش شد ✅");
     } else {
       const task = {
-        id: rid(), title, desc,
+        id: rid(), title, pinned: false, price: null,
         creatorId: myKey(ws), creatorName: me().name,
         createdAt: now(), updatedAt: now(),
         status: isAdmin(ws) ? "active" : "pending", completedAt: null, completedBy: null, completedByName: null
       };
       ws.tasks.unshift(task);
-      enqueueOp({ type: "create_task", workspace_id: ws.id, task_id: task.id, title, description: desc });
+      enqueueOp({ type: "create_task", workspace_id: ws.id, task_id: task.id, title, description: "" });
       toast(isAdmin(ws) ? "تسک منتشر شد و تایمر شروع شد ⏱️" : "تسک ساخته شد و در انتظار تایید ادمین است ⏳");
     }
     touch(ws); closeSheet(); render();
@@ -1889,16 +2005,16 @@ async function initAuth(){
       members: [{ id: "mk-demo-me", name: "شادو", avatar: null, role: "admin", isMe: true, joinedAt: t - 86400000 },
                 { id: "mk-demo-ali", name: "علی", avatar: null, role: "member", isMe: false, joinedAt: t - 80000000 }],
       tasks: [
-        { id: "demo1", title: "آماده‌کردن گزارش هفتگی", desc: "گزارش فروش هفته را با نمودار آماده کن و برای مدیر بفرست.",
+        { id: "demo1", title: "آماده‌کردن گزارش هفتگی", pinned: true,
           creatorId: "mk-demo-ali", creatorName: "علی", createdAt: t - 26*60000, updatedAt: t - 26*60000,
           status: "active", completedAt: null, completedBy: null, completedByName: null },
-        { id: "demo2", title: "بررسی موجودی انبار", desc: "",
+        { id: "demo2", title: "بررسی موجودی انبار", pinned: false,
           creatorId: "mk-demo-me", creatorName: "شادو", createdAt: t - 42*1000, updatedAt: t - 42*1000,
           status: "active", completedAt: null, completedBy: null, completedByName: null },
-        { id: "demo0", title: "پیشنهاد جلسه هماهنگی", desc: "در انتظار تایید ادمین است.",
+        { id: "demo0", title: "پیشنهاد جلسه هماهنگی", pinned: false,
           creatorId: "mk-demo-ali", creatorName: "علی", createdAt: t - 5*60000, updatedAt: t - 5*60000,
           status: "pending", completedAt: null, completedBy: null, completedByName: null },
-        { id: "demo3", title: "تماس با مشتری جدید", desc: "انجام شد، قرار جلسه هفته آینده گذاشته شد.",
+        { id: "demo3", title: "تماس با مشتری جدید", pinned: false,
           creatorId: "mk-demo-ali", creatorName: "علی", createdAt: t - 3*3600000, updatedAt: t - 2*3600000,
           status: "done", completedAt: t - 2*3600000, completedBy: "mk-demo-me", completedByName: "شادو" }
       ],

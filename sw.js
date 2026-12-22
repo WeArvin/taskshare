@@ -1,5 +1,5 @@
 /* Task Share service worker — offline app shell */
-const CACHE = "taskshare-v2.3.3";
+const CACHE = "taskshare-v2.4.0";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png",
