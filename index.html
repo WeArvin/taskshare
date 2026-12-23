@@ -78,17 +78,14 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 .sync-wrap{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
 .ws-hero .hero-row{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
 .ws-hero .avatar{width:52px;height:52px;font-size:22px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.25)}
-.photo-preview{width:64px;height:64px;font-size:26px}
 
 /* ---------- home list ---------- */
 .section-pad{padding:12px 14px 4px}
 .section-title{font-size:13px;font-weight:800;color:var(--muted);margin:2px 2px 8px;display:flex;align-items:center;gap:7px}
-.section-title .count-badge{background:var(--warn);color:#fff;border-radius:999px;min-width:22px;text-align:center;padding:1px 7px;font-size:11px;line-height:1.5}
-.section-title .count-badge.neutral{background:var(--accent)}
 .ws-row{
   display:flex;align-items:center;gap:14px;width:100%;text-align:right;
   background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm);
+  border-radius:var(--radius);padding:12px 14px;margin-bottom:9px;box-shadow:var(--shadow-sm);
   transition:transform .15s;animation:fadeUp .3s ease both;
 }
 .ws-row:active{transform:scale(.985)}
@@ -124,7 +121,7 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 
 /* ---------- workspace ---------- */
 .ws-hero{
-  margin:10px 14px 2px;border-radius:20px;padding:11px 14px;color:#fff;position:relative;overflow:hidden;
+  margin:8px 14px 2px;border-radius:20px;padding:9px 12px;color:#fff;position:relative;overflow:hidden;
   box-shadow:var(--shadow);
 }
 .ws-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(420px 200px at 90% -30%,rgba(255,255,255,.35),transparent 60%);pointer-events:none}
@@ -136,8 +133,17 @@ input,textarea,select{font-family:inherit;color:var(--text)}
   padding:5px 10px;border-radius:999px;font-weight:800;font-size:12px;direction:ltr;letter-spacing:.5px;
 }
 .id-chip:active{transform:scale(.96)}
-.stats{display:flex;gap:7px;margin:8px 14px 16px}
-.stat{flex:1;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:13px;height:64px;padding:0 4px;text-align:center;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stats{display:flex;gap:7px;margin:8px 14px 10px}
+.stat{flex:1;position:relative;overflow:hidden;background:var(--surface);border:1.5px solid var(--border);border-radius:13px;height:56px;padding:0 4px;text-align:center;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:inherit;transition:border-color .15s,background .15s}
+.stat:active{transform:scale(.97)}
+.stat.sel{border-color:var(--accent);background:linear-gradient(rgba(108,92,231,.13),rgba(108,92,231,.13)),var(--surface);box-shadow:0 0 0 2px rgba(108,92,231,.28),var(--shadow-sm)}
+.filter-clear{display:flex;align-items:center;gap:6px;margin:0 12px 8px;padding:6px 12px;border-radius:999px;background:rgba(108,92,231,.14);color:var(--accent);font-weight:800;font-size:12.5px}
+.members-btn{margin-inline-start:auto;flex:0 0 auto;width:54px;height:54px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.15;color:#fff;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.45);position:relative;z-index:1;transition:transform .15s}
+.members-btn:active{transform:scale(.93)}
+.members-btn b{font-size:17px;font-weight:900;line-height:1.1}
+.members-btn span{font-size:10.5px;font-weight:700;opacity:.95;line-height:1.1}
+.icon-btn.back-btn{display:grid;place-items:center;padding:0}
+.icon-btn.back-btn svg{width:27px;height:27px;display:block}
 .stat canvas.balls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stat b{position:relative;z-index:1;font-size:20px;font-weight:800;display:block;line-height:22px;margin-bottom:2px;text-align:center}
 .stat span{position:relative;z-index:1;font-size:10.5px;line-height:13px;color:var(--muted);text-align:center}
@@ -146,7 +152,7 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 /* ---------- task cards ---------- */
 .task{
   background:var(--surface);border:1px solid var(--border);
-  border-radius:16px;padding:9px 11px 8px;margin:0 12px 8px;box-shadow:var(--shadow-sm);
+  border-radius:16px;padding:7px 10px 6px;margin:0 12px 6px;box-shadow:var(--shadow-sm);
   animation:fadeUp .3s ease both;position:relative;overflow:hidden;
 }
 .task::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:0;width:5px;background:#0984e3}
@@ -154,7 +160,7 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 .task.done::before{background:var(--ok)} .task.rejected::before{background:var(--bad)}
 .task.done{opacity:.78}.task.rejected{opacity:.68}.task.pending{border-color:rgba(243,156,18,.45)}
 .task-top{display:block}
-.task-main{min-width:0;min-height:48px;padding-left:56px}
+.task-main{min-width:0;min-height:42px;padding-left:56px}
 .task-title{font-weight:800;font-size:14.5px;line-height:1.45;margin:0 0 2px;word-break:break-word}
 .task.done .task-title{text-decoration:line-through}
 .task-meta{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;line-height:1.5}
@@ -168,8 +174,8 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 .timer .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .timer .num{font-weight:900;font-size:13px}
 .timer .unit{font-size:8.5px;color:var(--muted);font-weight:700}
-.task-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-.task-actions .btn{height:32px;padding:0 9px;border-radius:9px;font-size:12px;line-height:1.2;gap:4px;display:inline-flex;align-items:center}
+.task-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.task-actions .btn{height:28px;padding:0 8px;border-radius:9px;font-size:12px;line-height:1.2;gap:4px;display:inline-flex;align-items:center}
 .btn{
   padding:9px 16px;border-radius:13px;font-weight:700;font-size:14px;transition:transform .14s,opacity .14s;
   display:inline-flex;align-items:center;gap:6px;justify-content:center;
@@ -186,7 +192,7 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 button.pin-btn:active{transform:scale(.9)}
 .pin-btn.on{background:rgba(108,92,231,.18);border-color:var(--accent);filter:none;opacity:1;box-shadow:0 4px 14px rgba(108,92,231,.35)}
 .pin-btn.static{cursor:default}
-.price-bar{width:100%;margin-top:7px;min-height:36px;border-radius:10px;padding:7px 10px;
+.price-bar{width:100%;margin-top:5px;min-height:30px;border-radius:10px;padding:4px 10px;
   background:var(--surface2);color:var(--muted);font-size:12px;font-weight:800;line-height:1.5;
   display:flex;align-items:center;justify-content:center;text-align:center}
 button.price-bar:active{transform:scale(.98)}
@@ -196,8 +202,8 @@ button.price-bar:active{transform:scale(.98)}
 
 /* collapsible finished */
 .collapse-head{
-  width:calc(100% - 24px);margin:14px 12px 9px;display:flex;align-items:center;gap:8px;
-  background:var(--surface);border:1px dashed var(--border);border-radius:14px;padding:10px 13px;
+  width:calc(100% - 24px);margin:10px 12px 7px;display:flex;align-items:center;gap:8px;
+  background:var(--surface);border:1px dashed var(--border);border-radius:14px;padding:8px 13px;
   font-weight:800;font-size:13.5px;box-shadow:var(--shadow-sm);
 }
 .collapse-head .chev{margin-inline-start:auto;transition:transform .25s;color:var(--muted)}
@@ -269,6 +275,13 @@ button.member-row:active{background:var(--surface2);border-radius:12px}
 .install-banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;background:var(--surface-solid);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:640px;margin:0 auto}
 .install-banner.on{display:flex}
 .install-banner .grow{flex:1}
+.update-banner{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:80;color:#fff;border-radius:16px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:0 14px 34px rgba(108,92,231,.45);max-width:640px;margin:0 auto;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.update-banner.on{display:flex;animation:pop .25s ease both}
+.update-banner .grow{flex:1;min-width:0}
+.update-banner .sub{font-size:12px;opacity:.94;line-height:1.6}
+.update-banner .btn{background:#fff;color:var(--accent);flex:0 0 auto}
+.update-banner .dismiss{color:#fff;font-size:17px;width:32px;height:32px;flex:0 0 auto;display:grid;place-items:center}
+#priceInput{direction:ltr;unicode-bidi:isolate;text-align:center;font-size:19px;font-weight:800;letter-spacing:.5px}
 
 </style>
 </head>
@@ -276,14 +289,23 @@ button.member-row:active{background:var(--surface2);border-radius:12px}
 <div id="app"></div>
 <div id="fab-root"></div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="update-banner" id="updateBanner" role="alert"><span style="font-size:22px">⬆️</span><span class="grow"><b id="updateBannerTitle">نسخه جدید آماده است</b><div class="sub">برای دریافت نسخه جدید صفحه را تازه‌سازی کنید؛ اگر نشد، برنامه را حذف و دوباره نصب کنید.</div></span><button class="btn" onclick="refreshForUpdate()">تازه‌سازی</button><button class="dismiss" onclick="dismissUpdateBanner()" aria-label="بستن">✕</button></div>
 <div class="install-banner" id="installBanner"><span style="font-size:22px">📲</span><span class="grow"><b>نصب Task Share</b><div class="sub">برنامه را روی دستگاه نصب کنید تا مثل یک اپ واقعی باز شود.</div></span><button class="btn primary" onclick="installPwa()">نصب برنامه</button><button class="btn" onclick="dismissInstallBanner()">بعداً</button></div>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
-/* ================= Task Share v2.4.0 ================= */
+/* ================= Task Share v2.5.0 (single-file PWA) =================
+   Modules (sections in this file, in order):
+   config · state · price · ui-utils · notifications · timer · avatar
+   rpc/sync · realtime · navigation · render-home · task-card · price-sheet
+   render-workspace · settings · stat-balls · update · install · sheets
+   workspace-actions · task-actions · members · profile · recovery · init
+   Inline onclick handlers need globals, so sections share one scope;
+   self-contained new logic (price caret, update banner) lives in IIFEs. */
+/* ===== module: config ===== */
 const LS_KEY = "taskshare_v1";
-const APP_VERSION = "2.4.0";
-const APP_VERSION_CODE = 13;
+const APP_VERSION = "2.5.0";
+const APP_VERSION_CODE = 14;
 const DEFAULT_SUPABASE_URL = "https://ebpbbsvqfkkotemuaxyi.supabase.co";
 const DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVicGJic3ZxZmtrb3RlbXVheHlpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODM4OTksImV4cCI6MjExMzI1OTg5OX0.JyQZQgW-ALRIFrmn1ukqKgv5qCoU9Yc-EF5juM-4Njw";
 const PALETTE = ["#6c5ce7","#0984e3","#00b894","#e17055","#d63031","#e84393","#f39c12","#00cec9","#2d6a4f","#636e72"];
@@ -301,10 +323,12 @@ function uid(prefix, len = 6){
 }
 const rid = () => uid("id") + "-" + now().toString(36);
 
+/* ===== module: state ===== */
 let state = load();
 let view = { name: "home", wsId: null };
+let taskFilter = null;   /* workspace stat-card filter: pending|active|done|rejected|null=all */
 let sheetState = null;
-let syncTimer = null, pollTimer = null, lastSyncOk = null;
+let pollTimer = null, lastSyncOk = null;
 window.addEventListener("online", () => { if (typeof render === "function") render(); });
 window.addEventListener("offline", () => { lastSyncOk = false; if (typeof render === "function") render(); });
 let deferredInstall = null;
@@ -362,12 +386,10 @@ function isOwner(ws){
   if (ws.myKey && ws.adminId) return ws.myKey === ws.adminId;
   return ws.adminId === me().id;               /* legacy cached state */
 }
-function isMember(ws){ return !!(ws && me() && (ws.myKey || ws.members.some(m => m.isMe || m.id === me().id))); }
 function canEditTask(ws, t){ return isAdmin(ws) || t.creatorId === myKey(ws); }
 function canPinTask(ws, t){ return canEditTask(ws, t); }   /* admin or creator; server enforces too */
 function canPriceTask(ws, t){ return canEditTask(ws, t); } /* admin or creator; server enforces too */
-/* purchase price (تومان): grouping + Persian words */
-function formatPrice(n){ return String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+/* ===== module: price (grouping, Persian words, caret-safe input) ===== */
 const FA_ONES=["","یک","دو","سه","چهار","پنج","شش","هفت","هشت","نه","ده","یازده","دوازده","سیزده","چهارده","پانزده","شانزده","هفده","هجده","نوزده"];
 const FA_TENS=["","","بیست","سی","چهل","پنجاه","شصت","هفتاد","هشتاد","نود"];
 const FA_HUNDREDS=["","یکصد","دویست","سیصد","چهارصد","پانصد","ششصد","هفتصد","هشتصد","نهصد"];
@@ -395,15 +417,61 @@ function priceDigits(raw){
     .replace(/[٠-٩]/g,c=>String("٠١٢٣٤٥٦٧٨٩".indexOf(c)))
     .replace(/\D/g,"").slice(0,12).replace(/^0+/,"");
 }
+/* Display form: Persian digits + ٬ separator (۱۲٬۳۴۰). The input itself is
+   dir=ltr + unicode-bidi:isolate, so the number reads left-to-right inside
+   the RTL sheet and the caret tracks the logical digit order. */
+/*price-caret-start*/
+const PriceInput = (() => {
+  const FA = "۰۱۲۳۴۵۶۷۸۹", AR = "٠١٢٣٤٥٦٧٨٩";
+  const isDigit = c => /[0-9]/.test(c) || FA.includes(c) || AR.includes(c);
+  const toLatin = c => /[0-9]/.test(c) ? c
+    : FA.includes(c) ? String(FA.indexOf(c)) : String(AR.indexOf(c));
+  function format(digits){           /* latin digit string -> ۱۲٬۳۴۰ */
+    if (!digits) return "";
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+      .replace(/\d/g, d => FA[d]).replace(/,/g, "٬");
+  }
+  function caretForDigitCount(formatted, count){
+    if (count <= 0) return 0;
+    let seen = 0;
+    for (let i = 0; i < formatted.length; i++) {
+      if (isDigit(formatted[i]) && ++seen === count) return i + 1;
+    }
+    return formatted.length;
+  }
+  /* Reformat raw input text and map the caret by DIGIT COUNT, not by raw
+     offset: inserting a separator before the caret (1234 -> ۱۲٬۳۴۰ when 0
+     is typed) must not throw the caret to the end/start. Backspacing over
+     a separator leaves digits unchanged and lands the caret just before
+     that separator, so the next backspace deletes the digit before it. */
+  function apply(raw, caret){
+    raw = String(raw || "");
+    caret = Math.max(0, Math.min(caret == null ? raw.length : caret, raw.length));
+    let digits = "", before = 0;
+    for (let i = 0; i < raw.length; i++) {
+      if (!isDigit(raw[i])) continue;
+      digits += toLatin(raw[i]);
+      if (i < caret) before++;
+    }
+    const stripped = digits.length - digits.replace(/^0+/, "").length;
+    digits = digits.replace(/^0+/, "").slice(0, 12);
+    before = Math.max(0, Math.min(before - stripped, digits.length));
+    const value = format(digits);
+    return { value, digits, caret: caretForDigitCount(value, before) };
+  }
+  return { format, apply, caretForDigitCount };
+})();
+/*price-caret-end*/
+const formatPriceFa = n => PriceInput.format(String(Math.trunc(n)));
 
+/* v2.5: pending tasks are visible to ALL members (server ts_pull sends
+   them to everyone too); approve/reject stays admin-only. */
 function visiblePendingTasks(ws){
-  const pending = (ws.tasks || []).filter(t => normalizeStatus(t.status) === "pending");
-  if (isAdmin(ws)) return pending;
-  return me() ? pending.filter(t => t.creatorId === myKey(ws)) : [];
+  return (ws.tasks || []).filter(t => normalizeStatus(t.status) === "pending");
 }
 function touch(ws){ ws.updatedAt = now(); save(); }   /* mutations sync via ops (enqueueOp) */
 
-/* ---------- theme ---------- */
+/* ===== module: ui-utils (theme, toast, copy/share) ===== */
 function applyTheme(){
   document.documentElement.dataset.theme = state.theme;
   const color = state.theme === "dark" ? "#0d0f1a" : "#6c5ce7";
@@ -436,7 +504,7 @@ async function shareText(title, text){
 }
 
 
-/* ---------- notifications: two distinct sounds (created vs done) ---------- */
+/* ===== module: notifications (two distinct sounds: created vs done) ===== */
 const isAndroidApp = () => !!(window.Android && Android.setNotificationConfig);
 function notifPermissionState(){
   try { if (isAndroidApp() && Android.getNotificationState) return Android.getNotificationState(); } catch(e) {}
@@ -580,7 +648,7 @@ setInterval(() => {
   } catch(e) {}
 }, 15000);
 
-/* ---------- timer ring ---------- */
+/* ===== module: timer ===== */
 const RING_C = 2 * Math.PI * 26;
 function elapsedParts(ms){
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -637,7 +705,7 @@ function colorFor(id){
   let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return PALETTE[h % PALETTE.length];
 }
-/* ---------- profile / workspace photos ---------- */
+/* ===== module: avatar / photos ===== */
 const AVATAR_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const validAvatar = a => (typeof a === "string" && AVATAR_RE.test(a)) ? a : null;
 function avatarHTML(name, avatar, color, extraStyle){
@@ -671,7 +739,7 @@ function processPhoto(file, cb){
   img.src = url;
 }
 
-/* ---------- sync: Supabase RPC only (v2.2 security model) ----------
+/* ===== module: rpc/sync (Supabase RPC only, v2.2 security model) ----------
    Identity = own TS- id + secret device token (never shown). Other members
    are known only by opaque member keys; the server never sends their ids.
    Mutations are ops (ts_op) applied optimistically, queued offline and
@@ -775,7 +843,7 @@ async function ensureClaim(force){
   return true;
 }
 
-/* ---------- ops: optimistic local apply + offline queue + replay ---------- */
+/* --- rpc/sync: ops (optimistic apply + offline queue + replay) --- */
 const opResults = new WeakMap();
 const opOpts = new WeakMap();
 let flushing = null;
@@ -844,7 +912,7 @@ function revertPinnedOp(op){
   }
 }
 
-/* ---------- pull: server state replaces local (pending ops preserved) ---------- */
+/* --- rpc/sync: pull (server state replaces local, pending ops preserved) --- */
 const tsOf = v => v ? new Date(v).getTime() : null;
 function mapPullWorkspace(w){
   const members = (w.members || []).map(m => ({
@@ -969,11 +1037,6 @@ async function syncAll(force){
     if (syncQueued) { const f = syncQueuedForce; syncQueued = false; syncQueuedForce = false; syncAll(f); }
   }
 }
-function syncSoon(){
-  if (!hasSync()) return;
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => syncAll(), 600);
-}
 function startPolling(){
   clearInterval(pollTimer);
   if (!hasSync()) return;
@@ -984,7 +1047,7 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && me() && !authLocked) { connectRealtime(); syncAll(); tickTimers(); }
 });
 
-/* ---------- realtime: broadcast topic taskshare / event ts_change ---------- */
+/* ===== module: realtime (broadcast topic taskshare / event ts_change) ===== */
 let rtSocket = null, rtRef = 0, rtHeartbeat = null, rtReconnectT = null, rtBackoff = 2000, rtWanted = false, rtPullT = null;
 function connectRealtime(){
   if (state.demo || !me() || authLocked || !authChecked || !sbConfigured()) return;
@@ -1041,8 +1104,10 @@ function disconnectRealtime(){
   if (rtSocket) { try { rtSocket.close(); } catch(e) {} rtSocket = null; }
 }
 
-/* ---------- navigation ---------- */
+/* ===== module: navigation + render dispatch ===== */
+const BACK_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 5l7 7-7 7"/></svg>`;
 function go(name, wsId, push = true){
+  if (name !== "workspace" || wsId !== view.wsId) taskFilter = null;
   view = { name, wsId: wsId || null };
   if (push) { try { history.pushState({ name, wsId: view.wsId }, ""); } catch(e) {} }
   render();
@@ -1090,7 +1155,7 @@ function render(){
   startStatBalls();
 }
 
-/* ---------- onboarding ---------- */
+/* ===== module: render-onboarding / locked ===== */
 function viewOnboarding(){
   return `<div class="view on onboard">
     <div class="logo-badge">${LOGO_HTML}</div>
@@ -1125,7 +1190,7 @@ function bindOnboarding(){
   setTimeout(() => input.focus(), 350);
 }
 
-/* ---------- locked / recovery screen (token rejected) ---------- */
+/* --- render-onboarding: locked / recovery screen (token rejected) --- */
 function viewLocked(){
   return `<div class="view on onboard">
     <div class="logo-badge">${LOGO_HTML}</div>
@@ -1161,7 +1226,7 @@ function bindLocked(){
     }, true);
 }
 
-/* ---------- home ---------- */
+/* ===== module: render-home ===== */
 function viewHome(){
   const list = [...state.workspaces].sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
   const rows = list.map(ws => {
@@ -1195,7 +1260,7 @@ function viewHome(){
   </div>`;
 }
 
-/* ---------- workspace ---------- */
+/* ===== module: task-card ===== */
 function statusBadge(t){
   const status = normalizeStatus(t.status);
   if (status === "pending") return `<span class="badge pending">در انتظار تایید ⏳</span>`;
@@ -1251,10 +1316,11 @@ function taskCard(ws, t){
   </article>`;
 }
 
+/* ===== module: price-sheet ===== */
 function priceBarHTML(ws, t){
   const can = canPriceTask(ws, t);
   const label = t.price
-    ? `🧾 قیمت خرید: ${formatPrice(t.price)} تومان • ${priceWords(t.price)} تومان`
+    ? `🧾 قیمت خرید: ${formatPriceFa(t.price)} تومان • ${priceWords(t.price)} تومان`
     : can ? "＋ ثبت قیمت خرید" : "قیمت خرید ثبت نشده";
   const cls = "price-bar" + (t.price ? " set" : "");
   return can
@@ -1268,16 +1334,17 @@ function openPriceSheet(wsId, taskId){
   openSheet(`<h3>🧾 قیمت خرید</h3>
     <p style="color:var(--muted);margin:0 0 14px;font-size:13.5px">${esc(t.title)}</p>
     <div class="field"><label>مبلغ خرید (تومان)</label>
-      <input id="priceInput" class="ltr" inputmode="numeric" placeholder="مثلاً: 300,000"
-        value="${t.price ? formatPrice(t.price) : ""}"></div>
+      <input id="priceInput" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="مثلاً: ۳۰۰٬۰۰۰"
+        value="${t.price ? formatPriceFa(t.price) : ""}"></div>
     <div class="price-words empty" id="priceWords"></div>
     <button class="btn primary block" id="priceSave">ثبت قیمت 🧾</button>
     ${t.price ? `<button class="btn bad block" id="priceClear" style="margin-top:10px">حذف قیمت</button>` : ""}`);
-  const input = $("priceInput"), words = $("priceWords");
+  const input = $("#priceInput"), words = $("#priceWords");
   const sync = () => {
-    const d = priceDigits(input.value);
-    input.value = d ? formatPrice(Number(d)) : "";
-    const amount = d ? Number(d) : 0;
+    const r = PriceInput.apply(input.value, input.selectionStart);
+    if (input.value !== r.value) input.value = r.value;
+    try { input.setSelectionRange(r.caret, r.caret); } catch(e) {}
+    const amount = r.digits ? Number(r.digits) : 0;
     words.textContent = amount > 0 ? priceWords(amount) + " تومان"
       : "مبلغ را وارد کنید؛ به حروف اینجا نوشته می‌شود";
     words.classList.toggle("empty", !(amount > 0));
@@ -1290,12 +1357,12 @@ function openPriceSheet(wsId, taskId){
     touch(ws); closeSheet(); render();
     toast(value ? "قیمت خرید ثبت شد 🧾" : "قیمت خرید حذف شد");
   };
-  $("priceSave").onclick = () => {
+  $("#priceSave").onclick = () => {
     const d = priceDigits(input.value);
     if (!d || Number(d) <= 0) { toast("مبلغ خرید را وارد کنید"); return; }
     apply(Number(d));
   };
-  if (t.price) $("priceClear").onclick = () => apply(null);
+  if (t.price) $("#priceClear").onclick = () => apply(null);
   setTimeout(() => input.focus(), 300);
 }
 function toggleTaskPinned(wsId, taskId){
@@ -1309,18 +1376,46 @@ function toggleTaskPinned(wsId, taskId){
   toast(t.pinned ? "تسک سنجاق شد 📌" : "سنجاق تسک برداشته شد");
 }
 let finishedOpen = false;
+/* ===== module: render-workspace ===== */
+function setTaskFilter(status){
+  taskFilter = taskFilter === status ? null : status;   /* tap again = all */
+  render();
+}
+function clearTaskFilter(){ taskFilter = null; render(); }
 function viewWorkspace(ws){
   const byPinnedThen = cmp => (a,b) => (!!b.pinned - !!a.pinned) || cmp(a,b);
   const pending = visiblePendingTasks(ws).sort(byPinnedThen((a,b) => b.createdAt - a.createdAt));
   const active = ws.tasks.filter(t => normalizeStatus(t.status) === "active").sort(byPinnedThen((a,b) => b.createdAt - a.createdAt));
-  const finished = ws.tasks.filter(t => ["done","rejected"].includes(normalizeStatus(t.status))).sort(byPinnedThen((a,b) => (b.completedAt||0) - (a.completedAt||0)));
-  const doneN = ws.tasks.filter(t => normalizeStatus(t.status) === "done").length;
-  const rejN = ws.tasks.filter(t => normalizeStatus(t.status) === "rejected").length;
+  const done = ws.tasks.filter(t => normalizeStatus(t.status) === "done").sort(byPinnedThen((a,b) => (b.completedAt||0) - (a.completedAt||0)));
+  const rejected = ws.tasks.filter(t => normalizeStatus(t.status) === "rejected").sort(byPinnedThen((a,b) => (b.completedAt||0) - (a.completedAt||0)));
+  const finished = [...done, ...rejected].sort(byPinnedThen((a,b) => (b.completedAt||0) - (a.completedAt||0)));
+  const groups = { pending, active, done, rejected };
+  const statCard = (status, count, label, balls) =>
+    `<button class="stat ${taskFilter === status ? "sel" : ""}" onclick="setTaskFilter('${status}')" aria-pressed="${taskFilter === status}" title="فیلتر: ${label}">${balls || ""}<b>${count===0?'0':fa(count)}</b><span>${label}</span></button>`;
+  let listHTML;
+  if (taskFilter) {
+    const rows = groups[taskFilter];
+    const label = { pending: "در انتظار تایید", active: "تسک فعال", done: "انجام‌شده", rejected: "ردشده" }[taskFilter];
+    listHTML = `<button class="filter-clear" onclick="clearTaskFilter()">✕ نمایش همه تسک‌ها</button>` +
+      (rows.length ? rows.map(t => taskCard(ws, t)).join("")
+        : `<div class="empty" style="padding:26px 30px"><div class="big" style="font-size:38px">🗂️</div><h3>تسک «${label}» نیست</h3><p>برای دیدن همه تسک‌ها روی همان کارت یا «نمایش همه» بزنید.</p></div>`);
+  } else {
+    listHTML = `${pending.length ? pending.map(t => taskCard(ws, t)).join("") : ""}
+    ${active.length ? active.map(t => taskCard(ws, t)).join("") :
+      `<div class="empty" style="padding:26px 30px"><div class="big" style="font-size:38px">🎉</div><h3>تسک فعالی نیست</h3><p>از دکمه + شناور تسک بسازید${isAdmin(ws) ? "." : "؛ بعد از تایید ادمین اینجا منتشر می‌شود."}</p></div>`}
+    <button class="collapse-head ${finishedOpen ? "open" : ""}" onclick="finishedOpen=!finishedOpen;render()">
+      📦 تسک‌های انجام‌شده و ردشده <span class="pill">${fa(finished.length)}</span><span class="chev">▾</span>
+    </button>
+    <div class="collapse-body ${finishedOpen ? "on" : ""}">
+      ${finished.length ? finished.map(t => taskCard(ws, t)).join("") :
+        `<div class="empty" style="padding:26px"><p>هنوز تسک انجام‌شده یا ردشده‌ای وجود ندارد.</p></div>`}
+    </div>`;
+  }
   return `<div class="view on">
     <header class="topbar">
-      <button class="icon-btn" onclick="go('home')" title="بازگشت">→</button>
+      <button class="icon-btn back-btn" onclick="go('home')" title="بازگشت" aria-label="بازگشت">${BACK_ARROW}</button>
       <div style="min-width:0"><h1 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ws.name)}</h1>
-      <div class="sub">${fa(ws.members.length)} عضو ${isAdmin(ws) ? "• شما ادمین هستید 👑" : "• ادمین: " + esc(ws.adminName || "")}</div></div>
+      <div class="sub">${isAdmin(ws) ? "شما ادمین هستید 👑" : "ادمین: " + esc(ws.adminName || "")}</div></div>
       <div class="spacer"></div>
       <button class="icon-btn" onclick="toggleTheme()" title="تم روز/شب">${themeIcon()}</button>
       <button class="icon-btn" onclick="openWsSettings('${ws.id}')" title="تنظیمات فضای کاری">⚙️</button>
@@ -1330,27 +1425,18 @@ function viewWorkspace(ws){
         <div style="min-width:0"><h2>${esc(ws.name)}</h2>
         <div class="meta">${isAdmin(ws)
           ? (ws.inviteCode ? "کد دعوت را به همکاران بدهید تا به اینجا بپیوندند:" : "کد دعوت بعد از همگام‌سازی اینجا نمایش داده می‌شود.")
-          : fa(ws.members.length) + " عضو • شما عضو این فضای کاری هستید"}</div></div>
+          : "شما عضو این فضای کاری هستید"}</div></div>
+        <button class="members-btn" onclick="openMembersSheet('${ws.id}')" title="اعضای فضای کاری" aria-label="اعضای فضای کاری"><b>${fa(ws.members.length)}</b><span>عضو</span></button>
       </div>
-      ${isAdmin(ws) && ws.inviteCode ? `<button class="id-chip" onclick="copyText('${ws.inviteCode}','کد دعوت کپی شد ✅')">${ws.inviteCode} ⧉</button>
-      <button class="id-chip" onclick="shareWs('${ws.id}')">اشتراک‌گذاری 📤</button>` : ""}
+      ${isAdmin(ws) && ws.inviteCode ? `<button class="id-chip" onclick="copyText('${ws.inviteCode}','کد دعوت کپی شد ✅')">${ws.inviteCode} ⧉</button>` : ""}
     </div>
     <div class="stats">
-      <div class="stat"><canvas class="balls" data-count="${pending.length}" data-color="#f59e0b"></canvas><b>${pending.length===0?'0':fa(pending.length)}</b><span>در انتظار تایید</span></div>
-      <div class="stat"><canvas class="balls" data-count="${active.length}" data-color="#3b82f6"></canvas><b>${active.length===0?'0':fa(active.length)}</b><span>تسک فعال</span></div>
-      <div class="stat"><b>${doneN===0?'0':fa(doneN)}</b><span>انجام‌شده</span></div>
-      <div class="stat"><b>${rejN===0?'0':fa(rejN)}</b><span>ردشده</span></div>
+      ${statCard("pending", pending.length, "در انتظار تایید", `<canvas class="balls" data-count="${pending.length}" data-color="#f59e0b"></canvas>`)}
+      ${statCard("active", active.length, "تسک فعال", `<canvas class="balls" data-count="${active.length}" data-color="#3b82f6"></canvas>`)}
+      ${statCard("done", done.length, "انجام‌شده")}
+      ${statCard("rejected", rejected.length, "ردشده")}
     </div>
-    ${pending.length ? `${pending.map(t => taskCard(ws, t)).join("")}` : ""}
-    ${active.length ? active.map(t => taskCard(ws, t)).join("") :
-      `<div class="empty" style="padding:26px 30px"><div class="big" style="font-size:38px">🎉</div><h3>تسک فعالی نیست</h3><p>از دکمه + شناور تسک بسازید${isAdmin(ws) ? "." : "؛ بعد از تایید ادمین اینجا منتشر می‌شود."}</p></div>`}
-    <button class="collapse-head ${finishedOpen ? "open" : ""}" onclick="finishedOpen=!finishedOpen;render()">
-      📦 تسک‌های انجام‌شده و ردشده <span class="pill">${fa(finished.length)}</span><span class="chev">▾</span>
-    </button>
-    <div class="collapse-body ${finishedOpen ? "on" : ""}">
-      ${finished.length ? finished.map(t => taskCard(ws, t)).join("") :
-        `<div class="empty" style="padding:26px"><p>هنوز تسک انجام‌شده یا ردشده‌ای وجود ندارد.</p></div>`}
-    </div>
+    ${listHTML}
   </div>`;
 }
 function shareWs(wsId){
@@ -1359,12 +1445,12 @@ function shareWs(wsId){
   shareText("Task Share", `به فضای کاری «${ws.name}» در Task Share بپیوندید.\nکد دعوت: ${ws.inviteCode}`);
 }
 
-/* ---------- settings / profile ---------- */
+/* ===== module: settings ===== */
 function viewSettings(){
   const p = me();
   return `<div class="view on">
     <header class="topbar">
-      <button class="icon-btn" onclick="go('home')">→</button>
+      <button class="icon-btn back-btn" onclick="go('home')" aria-label="بازگشت">${BACK_ARROW}</button>
       <div><h1>پروفایل و تنظیمات</h1><div class="sub">Task Share نسخه ${fa(APP_VERSION)}</div></div>
     </header>
     <div class="section-pad">
@@ -1418,7 +1504,7 @@ function viewSettings(){
     </div>
   </div>`;
 }
-/* ---------- stat card bouncing balls (v2.3) ---------- */
+/* ===== module: stat-balls (v2.3) ===== */
 let statBallRaf = null;
 const statBallState = {};   /* color -> balls[], preserved across renders */
 function seededBallWeb(i, seed){
@@ -1489,22 +1575,35 @@ function startStatBalls(){
   statBallRaf = requestAnimationFrame(step);
 }
 
-/* ---------- update check, web notice only (v2.3) ---------- */
+/* ===== module: update (settings check + on-load banner) ===== */
+async function fetchUpdateInfo(){
+  const base = sbConfig().url;
+  if (!base) throw new Error("no-base");
+  const res = await fetch(base + "/storage/v1/object/public/taskshare-updates/version.json?t=" + Date.now(),
+    { cache: "no-store" });
+  if (res.status === 404 || res.status === 400) return null;   /* bucket not ready */
+  if (!res.ok) throw new Error("http-" + res.status);
+  return res.json();
+}
+function isNewerVersion(v){
+  if (!v) return false;
+  if (typeof v.versionCode === "number") return v.versionCode > APP_VERSION_CODE;
+  const a = String(v.versionName || "").split(".").map(Number);
+  const b = APP_VERSION.split(".").map(Number);
+  for (let i = 0; i < 3; i++) { if ((a[i]||0) !== (b[i]||0)) return (a[i]||0) > (b[i]||0); }
+  return false;
+}
 async function checkWebUpdate(){
   const box = document.getElementById("updateStatus");
   if (!box) return;
   box.textContent = "در حال بررسی…";
   try {
-    const base = sbConfig().url;
-    const res = await fetch(base + "/storage/v1/object/public/taskshare-updates/version.json?t=" + Date.now(),
-      { cache: "no-store" });
-    if (res.status === 404 || res.status === 400) {
+    const v = await fetchUpdateInfo();
+    if (v === null) {
       box.textContent = "سرور به‌روزرسانی هنوز آماده نیست؛ بعداً دوباره تلاش کنید.";
       return;
     }
-    if (!res.ok) throw new Error("http-" + res.status);
-    const v = await res.json();
-    if (v && v.versionCode > APP_VERSION_CODE) {
+    if (isNewerVersion(v)) {
       box.innerHTML = "نسخه جدید " + fa(v.versionName || "") + " آماده است 🎉" +
         (v.changelog ? "<br>" + esc(v.changelog).replace(/\n/g, "<br>") : "") +
         "<br>در نسخه اندروید از همین بخش دانلود و نصب می‌شود؛ نسخه وب با بازکردن دوباره صفحه به‌روز می‌شود.";
@@ -1515,6 +1614,42 @@ async function checkWebUpdate(){
     box.textContent = "بررسی انجام نشد ❌ اتصال اینترنت را بررسی کنید.";
   }
 }
+/* Prominent banner on load when a newer release exists. Dismissal is
+   per-session (sessionStorage): it reappears on the next visit. */
+const UpdateBanner = (() => {
+  let shownVersion = "";
+  const key = v => "ts_update_dismissed_" + v;
+  async function check(){
+    if (state.demo) return;
+    let v;
+    try { v = await fetchUpdateInfo(); } catch(e) { return; }
+    if (!isNewerVersion(v)) return;
+    shownVersion = String(v.versionName || v.versionCode || "");
+    try { if (sessionStorage.getItem(key(shownVersion)) === "1") return; } catch(e) {}
+    const banner = document.getElementById("updateBanner");
+    if (!banner) return;
+    const title = document.getElementById("updateBannerTitle");
+    if (title) title.textContent = "نسخه جدید آماده است" + (v.versionName ? " (" + fa(v.versionName) + ")" : "");
+    banner.classList.add("on");
+  }
+  function dismiss(){
+    try { sessionStorage.setItem(key(shownVersion), "1"); } catch(e) {}
+    const banner = document.getElementById("updateBanner");
+    if (banner) banner.classList.remove("on");
+  }
+  async function refresh(){
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) await reg.update();
+      }
+    } catch(e) {}
+    location.reload();
+  }
+  return { check, dismiss, refresh };
+})();
+window.dismissUpdateBanner = UpdateBanner.dismiss;
+window.refreshForUpdate = UpdateBanner.refresh;
 async function manualSync(){
   if (!hasSync()) { toast("اتصال فعالی وجود ندارد"); return; }
   toast("در حال همگام‌سازی…");
@@ -1522,39 +1657,7 @@ async function manualSync(){
   if (!authLocked) toast(lastSyncOk ? "همگام‌سازی انجام شد ✅" : "اتصال برقرار نشد ❌");
   render();
 }
-function exportBackup(){
-  const safeState = { ...state, token: "", pendingClaim: false, supabaseKey: "" };
-  const data = JSON.stringify({ app: "TaskShare", version: 2, exportedAt: now(), state: safeState }, null, 2);
-  try {
-    const blob = new Blob([data], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "taskshare-backup.json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast("فایل پشتیبان دانلود شد ✅");
-  } catch(e) { copyText(data, "پشتیبان در حافظه کپی شد ✅"); }
-}
-function importBackup(input){
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      const s = parsed.state || parsed;
-      if (!s || !Array.isArray(s.workspaces)) throw new Error("bad");
-      state = normalizeState(s);
-      authLocked = false; authChecked = false; lockedReason = "";
-      notifSessionBaseline.clear();
-      save(); applyTheme(); startPolling(); go("home");
-      toast("پشتیبان بازیابی شد ✅");
-      initAuth();
-    } catch(e) { toast("فایل پشتیبان معتبر نیست ❌"); }
-  };
-  reader.readAsText(file);
-  input.value = "";
-}
+/* ===== module: install ===== */
 function isStandaloneApp(){
   return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 }
@@ -1589,7 +1692,7 @@ window.addEventListener("appinstalled", () => {
   if (view.name === "settings") render();
 });
 
-/* ---------- sheets ---------- */
+/* ===== module: sheets ===== */
 function openSheet(html){
   if (!sheetState) { try { history.pushState({ name: view.name, wsId: view.wsId, sheet: true }, ""); } catch(e) {} }
   sheetState = true;
@@ -1624,6 +1727,7 @@ function paletteHTML(selected, onclickName){
 }
 function pickCreateColor(c){ pickedColor = c; openCreateWsSheet(true); }
 
+/* ===== module: workspace-actions ===== */
 function openCreateWsSheet(keep){
   const prevName = keep && $("#wsName") ? $("#wsName").value : "";
   if (!keep) pickedColor = PALETTE[Math.floor(Math.random() * PALETTE.length)];
@@ -1679,6 +1783,7 @@ function openJoinSheet(){
   setTimeout(() => { const i = $("#joinId"); if (i) i.focus(); }, 300);
 }
 
+/* ===== module: task-actions ===== */
 function openTaskSheet(wsId, taskId){
   const ws = getWs(wsId); if (!ws) return;
   const t = taskId ? ws.tasks.find(x => x.id === taskId) : null;
@@ -1741,10 +1846,10 @@ function confirmDeleteTask(wsId, taskId){
   }, true);
 }
 
-function openWsSettings(wsId){
-  const ws = getWs(wsId); if (!ws) return;
+/* ===== module: members ===== */
+function memberRowsHTML(ws){
   const admin = isAdmin(ws);
-  const members = ws.members.map(m => {
+  return ws.members.map(m => {
     const owner = m.id === ws.adminId;
     const tappable = admin && !m.isMe && !owner;
     const tag = tappable ? "button" : "div";
@@ -1756,6 +1861,15 @@ function openWsSettings(wsId){
       ${tappable ? `<span style="color:var(--muted);font-size:18px">‹</span>` : ""}
     </${tag}>`;
   }).join("");
+}
+function openMembersSheet(wsId){
+  const ws = getWs(wsId); if (!ws) return;
+  openSheet(`<h3>👥 اعضای فضای کاری (${fa(ws.members.length)} نفر)</h3>${memberRowsHTML(ws)}`);
+}
+function openWsSettings(wsId){
+  const ws = getWs(wsId); if (!ws) return;
+  const admin = isAdmin(ws);
+  const members = memberRowsHTML(ws);
   openSheet(`<h3>⚙️ تنظیمات فضای کاری</h3>
     <div class="field"><label>عکس فضای کاری ${admin ? "" : "(فقط ادمین می‌تواند تغییر دهد)"}</label>
       <div style="display:flex;align-items:center;gap:12px">
@@ -1883,7 +1997,7 @@ function openEditName(){
   setTimeout(() => { const i = $("#editName"); if (i) { i.focus(); i.select(); } }, 300);
 }
 
-/* ---------- profile photo / workspace photo ---------- */
+/* ===== module: profile ===== */
 function stampMyAvatarEverywhere(){
   for (const ws of state.workspaces) {
     const m = ws.members.find(x => x.isMe);
@@ -1925,7 +2039,7 @@ function removeWsPhoto(wsId){
   toast("عکس فضای کاری حذف شد");
 }
 
-/* ---------- account recovery: personal ID only (v2.2) ---------- */
+/* ===== module: recovery (personal ID only, v2.2) ===== */
 function openRecoverySheet(){
   openSheet(`<h3>🔑 بازیابی حساب</h3>
     <p style="color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.9">
@@ -1984,7 +2098,7 @@ async function recoverAccount(rawId, btn, confirmed){
   maybeAskNotifications();
 }
 
-/* ---------- init ---------- */
+/* ===== module: init ===== */
 async function initAuth(){
   if (state.demo || !me() || authLocked) return;
   const ok = await ensureClaim();
@@ -2028,6 +2142,7 @@ async function initAuth(){
   startPolling();
   pushNotifConfig();
   initAuth();
+  UpdateBanner.check();
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register("sw.js").then(reg => { try { reg.update(); } catch(e) {} }).catch(() => {});
   }
