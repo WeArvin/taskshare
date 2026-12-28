@@ -1,0 +1,83 @@
+/* Vanguard: Solstice — web template. Four-season glass, amber
+   accent (pressed/active), grey disabled, tactical dark HUD base.
+   Landscape 16:9 letterbox, responsive to any window. */
+* { box-sizing: border-box; }
+html, body {
+  padding: 0; margin: 0; width: 100%; height: 100%;
+  background: #070b10; overflow: hidden;
+  font-family: "Segoe UI", Arial, sans-serif; color: #e8eef4;
+}
+#unity-container { position: absolute; inset: 0; display: flex;
+  flex-direction: column; align-items: center; justify-content: center; }
+#unity-fullscreen-container {
+  position: relative;
+  width: min(100vw, calc((100vh - 52px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  max-height: 100vh;
+  background: #0a1119;
+  box-shadow: 0 0 60px rgba(0,0,0,.7);
+}
+.unity-mobile #unity-fullscreen-container { width: 100vw; height: 100vh; aspect-ratio: auto; }
+#unity-canvas { position: absolute; inset: 0; width: 100%; height: 100%;
+  background: {{{ BACKGROUND_COLOR }}}; outline: none; display: block; }
+
+/* ---- loading ---- */
+#unity-loading-container { position: absolute; inset: 0; display: none;
+  overflow: hidden; background: #0a1119; }
+.season { position: absolute; width: 50%; height: 50%; opacity: .34; }
+.season-snow   { left: 0;  top: 0;    background: linear-gradient(135deg,#dfeaf2,#7fa3bd); }
+.season-autumn { right: 0; top: 0;    background: linear-gradient(225deg,#e08a3c,#7a3b16); }
+.season-meadow { left: 0;  bottom: 0; background: linear-gradient(45deg,#3f7d3a,#173d24); }
+.season-earth  { right: 0; bottom: 0; background: linear-gradient(315deg,#a98a5f,#4a3823); }
+#unity-loading-bar {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: min(560px, 86%); text-align: center; padding: 34px 38px 28px;
+  background: rgba(10,17,25,.66); border: 1px solid rgba(255,255,255,.16);
+  border-radius: 18px; backdrop-filter: blur(14px);
+  box-shadow: 0 18px 50px rgba(0,0,0,.5);
+}
+#vanguard-logo { font-size: clamp(34px, 6vw, 58px); font-weight: 800;
+  letter-spacing: .14em; color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+#vanguard-sub { margin-top: 2px; font-size: clamp(11px, 1.6vw, 15px);
+  letter-spacing: .42em; color: #f5b64a; font-weight: 700; }
+#unity-progress-bar-empty { height: 14px; margin: 26px 0 10px;
+  background: rgba(255,255,255,.14); border-radius: 7px; overflow: hidden; }
+#unity-progress-bar-full { width: 0%; height: 100%; border-radius: 7px;
+  background: linear-gradient(90deg,#e67e22,#f5b64a);
+  transition: width .25s ease; }
+#unity-progress-text { font-size: 22px; font-weight: 800; color: #f5b64a; }
+#unity-progress-stage { margin-top: 4px; font-size: 14px; color: #c7d3de; }
+#vanguard-tip { margin-top: 18px; font-size: 13px; color: #93a5b5; min-height: 18px; }
+
+/* ---- portrait rotate hint ---- */
+#rotate-hint { position: absolute; inset: 0; display: none;
+  align-items: center; justify-content: center; pointer-events: none;
+  background: rgba(5,8,12,.55); z-index: 5; }
+@media (orientation: portrait) {
+  .unity-mobile #rotate-hint { display: flex; }
+}
+.rotate-card { text-align: center; padding: 26px 34px; border-radius: 16px;
+  background: rgba(10,17,25,.78); border: 1px solid rgba(255,255,255,.16);
+  backdrop-filter: blur(12px); font-weight: 800; letter-spacing: .12em; }
+.rotate-card small { display: block; margin-top: 6px; color: #aebfcf;
+  font-weight: 400; letter-spacing: 0; }
+.rotate-icon { font-size: 44px; color: #f5b64a; margin-bottom: 8px; }
+
+/* ---- footer / banner ---- */
+#unity-footer { width: min(100vw, calc((100vh - 52px) * 16 / 9)); display: flex;
+  align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 4px; }
+.unity-mobile #unity-footer { display: none; }
+#unity-build-title { font-size: 13px; color: #8fa2b3; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+#unity-fullscreen-button { cursor: pointer; border: 1px solid rgba(245,182,74,.55);
+  background: rgba(230,126,34,.16); color: #f5b64a; font-weight: 800;
+  letter-spacing: .08em; padding: 8px 16px; border-radius: 10px; }
+#unity-fullscreen-button:hover { background: rgba(230,126,34,.34); color: #fff; }
+#unity-warning { position: absolute; left: 50%; top: 4%; transform: translateX(-50%);
+  display: none; z-index: 10; max-width: 92vw; }
+#unity-warning > div { padding: 12px 18px; border-radius: 12px; margin-bottom: 8px;
+  background: rgba(10,17,25,.9); border: 1px solid rgba(255,255,255,.2);
+  backdrop-filter: blur(10px); font-size: 14px; }
+#unity-warning .banner-error { border-color: #e74c3c; color: #ffb3ab; }
+#unity-warning .banner-warn { border-color: #f5b64a; color: #ffe1ae; }

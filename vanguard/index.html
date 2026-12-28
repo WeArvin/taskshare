@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+    <title>Vanguard Solstice — Web</title>
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <div id="unity-fullscreen-container">
+        <canvas id="unity-canvas" width="1920" height="1080" tabindex="-1"></canvas>
+
+        <!-- Vanguard web loading screen: four-season glass -->
+        <div id="unity-loading-container">
+          <div class="season season-snow"></div>
+          <div class="season season-autumn"></div>
+          <div class="season season-meadow"></div>
+          <div class="season season-earth"></div>
+          <div id="unity-loading-bar">
+            <div id="vanguard-logo">VANGUARD</div>
+            <div id="vanguard-sub">S O L S T I C E &nbsp;·&nbsp; W E B</div>
+            <div id="unity-progress-bar-empty">
+              <div id="unity-progress-bar-full"></div>
+            </div>
+            <div id="unity-progress-text">0%</div>
+            <div id="unity-progress-stage">Downloading game data…</div>
+            <div id="vanguard-tip">WASD move · Mouse aim · Shift sprint · F loot · V camera</div>
+          </div>
+        </div>
+
+        <div id="rotate-hint">
+          <div class="rotate-card">
+            <div class="rotate-icon">⟳</div>
+            <div>ROTATE DEVICE</div>
+            <small>Vanguard is landscape 16:9</small>
+          </div>
+        </div>
+      </div>
+
+      <div id="unity-warning"></div>
+      <div id="unity-footer">
+        <div id="unity-build-title">Vanguard Solstice · web build — click canvas for mouse aim, Esc releases cursor</div>
+        <button id="unity-fullscreen-button" title="Fullscreen">⛶ FULLSCREEN</button>
+      </div>
+    </div>
+
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var container = document.querySelector("#unity-container");
+      var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+        || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 820);
+
+      function unityShowBanner(msg, type) {
+        var banner = document.querySelector("#unity-warning");
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        if (type === 'error') div.className = 'banner-error';
+        else {
+          div.className = 'banner-warn';
+          setTimeout(function () {
+            if (div.parentNode) banner.removeChild(div);
+            banner.style.display = banner.children.length ? 'block' : 'none';
+          }, 6000);
+        }
+        banner.appendChild(div);
+        banner.style.display = 'block';
+      }
+
+      var buildUrl = "Build";
+      var chunkManifest = {"data": {"chunks": ["Build/chunks/data-00.b64", "Build/chunks/data-01.b64", "Build/chunks/data-02.b64", "Build/chunks/data-03.b64", "Build/chunks/data-04.b64", "Build/chunks/data-05.b64", "Build/chunks/data-06.b64"], "bytes": 20208552, "sha256": "ee1bb72e82e68d1910090be4a5fc7b83c1c1cadf2c4f6bb1893a3dd83405d7c5"}, "framework": {"chunks": ["Build/chunks/framework-00.b64"], "bytes": 72112, "sha256": "9866e8fadb42a4159c6d0e23258561bec4855ed5f241f1ca096a1e2dc0a60e64"}, "code": {"chunks": ["Build/chunks/code-00.b64", "Build/chunks/code-01.b64", "Build/chunks/code-02.b64", "Build/chunks/code-03.b64"], "bytes": 9321108, "sha256": "710be13de4e5821435b6237ffa7998bd7751c8941a83bf1a91bb9692315273b0"}};
+      var loaderUrl = buildUrl + "/VanguardWebGL.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/VanguardWebGL.data.unityweb",
+        frameworkUrl: buildUrl + "/VanguardWebGL.framework.js.unityweb",
+        codeUrl: buildUrl + "/VanguardWebGL.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        fullscreenElementID: "unity-fullscreen-container",
+        companyName: "Shadow",
+        productName: "Vanguard Solstice",
+        productVersion: "0.1.0",
+        showBanner: unityShowBanner,
+        // Persist PlayerPrefs / persistentDataPath to IndexedDB so
+        // settings, economy and progress survive a page reload.
+        autoSyncPersistentDataPath: true,
+        // Cap pixel ratio: full 4K DPR melts weak GPUs for no gain
+        // in a 16:9 tactical HUD; quality tiers handle the rest.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2)
+      };
+
+      if (isMobile) {
+        container.className = "unity-mobile";
+        canvas.className = "unity-mobile";
+      }
+
+      // Keep game keys in the game (Tab weapon-cycle, Space jump).
+      window.addEventListener('keydown', function (e) {
+        if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0
+            && document.activeElement === canvas) e.preventDefault();
+      });
+      canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      var tips = [
+        "WASD move · Mouse aim · Shift sprint · F loot · V camera",
+        "You drop unarmed — loot first, fight second.",
+        "Solo / Duo / Squad: teammates fill with bots on web.",
+        "Extraction pays: grab loot, call the helicopter, leave alive.",
+        "Every weapon sounds different from far away. Listen.",
+        "Touch device? Open with ?touch=1 for touch controls."
+      ];
+      var tipEl = document.querySelector("#vanguard-tip");
+      var tipIdx = 0;
+      var tipTimer = setInterval(function () {
+        tipIdx = (tipIdx + 1) % tips.length;
+        tipEl.textContent = tips[tipIdx];
+      }, 3500);
+
+      async function fetchBlobUrl(entry, label) {
+        var parts = [];
+        for (var i = 0; i < entry.chunks.length; i++) {
+          var r = await fetch(entry.chunks[i]);
+          if (!r.ok) throw new Error(label + " chunk " + i + " HTTP " + r.status);
+          var b64 = (await r.text()).trim();
+          var bin = atob(b64);
+          var bytes = new Uint8Array(bin.length);
+          for (var j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+          parts.push(bytes);
+          document.querySelector("#unity-progress-stage").textContent =
+            "Downloading " + label + " " + (i + 1) + "/" + entry.chunks.length + "…";
+        }
+        return URL.createObjectURL(new Blob(parts, {type: "application/octet-stream"}));
+      }
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        var loading = document.querySelector("#unity-loading-container");
+        var barFull = document.querySelector("#unity-progress-bar-full");
+        var pct = document.querySelector("#unity-progress-text");
+        var stage = document.querySelector("#unity-progress-stage");
+        loading.style.display = "block";
+        Promise.all([
+          fetchBlobUrl(chunkManifest.data, "game data"),
+          fetchBlobUrl(chunkManifest.framework, "framework"),
+          fetchBlobUrl(chunkManifest.code, "engine")
+        ]).then(function (urls) {
+          config.dataUrl = urls[0]; config.frameworkUrl = urls[1]; config.codeUrl = urls[2];
+          return createUnityInstance(canvas, config, function (progress) {
+          var p = Math.round(100 * progress);
+          barFull.style.width = p + "%";
+          pct.textContent = p + "%";
+          stage.textContent = progress < 0.85
+            ? "Downloading game data…"
+            : "Starting engine… first click enables sound";
+          if (progress >= 1) {
+            loading.style.display = "none";
+            clearInterval(tipTimer);
+          }
+        }); }).then(function (unityInstance) {
+          window.vanguardUnity = unityInstance;
+          document.querySelector("#unity-fullscreen-button").onclick = function () {
+            unityInstance.SetFullscreen(1);
+          };
+          canvas.focus();
+        }).catch(function (message) {
+          stage.textContent = "Load failed";
+          unityShowBanner(message, 'error');
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
